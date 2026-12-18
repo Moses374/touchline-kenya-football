@@ -1,0 +1,302 @@
+diff --git a/dist/app.js b/dist/app.js
+index 8cdc137..3195bfa 100644
+--- a/dist/app.js
++++ b/dist/app.js
+@@ -1,15 +1,20 @@
+ "use strict";
+-const fixture = window.touchlineFixture;
+-const teams = { nau: "Nairobi United", tus: "Tusker FC" };
+-const shortTeams = { nau: "Nairobi", tus: "Tusker" };
++const isBandari = new URLSearchParams(location.search).get("match") === "bandari";
++const fixture = isBandari ? window.bandariFixture : window.touchlineFixture;
++const teams = fixture.teams ?? { nau: "Nairobi United", tus: "Tusker FC" };
++const shortTeams = fixture.shortTeams ?? { nau: "Nairobi", tus: "Tusker" };
++const teamIds = Object.keys(teams);
+ const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "Goal", on: "On target", off: "Off target", blocked: "Blocked", complete: "Complete", incomplete: "Incomplete", kept: "Held", parried: "Parried", yellow: "Yellow", red: "Red", tackle: "Tackle", interception: "Interception", foul: "Foul", corner: "Corner", offside: "Offside", turnover: "Turnover", won: "Won", lost: "Lost", recovered: "Recovered", deflected: "Deflected", committed: "Committed", wonFoul: "Won foul", awarded: "Awarded", dispossessed: "Dispossessed", miscontrol: "Miscontrol" };
+ const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol"] };
+-const storageKey = "touchline-nairobi-tusker-2026-v1";
++const storageKey = isBandari ? "touchline-bandari-gor-v1" : "touchline-nairobi-tusker-2026-v1";
+ const el = (id) => document.getElementById(id);
+ const form = el("tag-form");
+ const fields = form.elements;
+ let storageWorking = true;
+ let events = restore();
++let dismissed = new Set();
++try { dismissed = new Set(JSON.parse(localStorage.getItem(storageKey + "-dismissed") || "[]")); } catch {}
++let proposalId = null;
+ let activeId = events.find((event) => event.type === "shot" && event.outcome === "goal")?.id ?? events.find((event) => event.type === "shot")?.id;
+ let selectedMapTeam = "all";
+ let selectedPlayerTeam = "all";
+@@ -58,6 +63,7 @@ function clipUrl(second) {
+ }
+ function playerName(event) { return event.player || teams[event.team] + " · unidentified"; }
+ function order(event) {
++  if (!event.minute) return 100000 + event.clip;
+   const [minute, added = 0] = event.minute.split("+").map(Number);
+   return minute * 100 + added;
+ }
+@@ -96,7 +102,7 @@ function pitch() {
+ }
+ function marker(field, event, draft = false) {
+   const type = draft ? "span" : "button";
+-  const className = "marker " + event.outcome + (event.team === "tus" ? " away" : "") + (draft ? " draft" : event.id === activeId ? " active" : "");
++  const className = "marker " + event.outcome + (event.team === teamIds[1] ? " away" : "") + (draft ? " draft" : event.id === activeId ? " active" : "");
+   const description = draft ? "Selected shot location" : event.minute + "′ " + playerName(event) + " · " + labels[event.outcome];
+   const point = h(type, {class:className, title:description, "aria-label":description});
+   if (!draft) {
+@@ -162,7 +168,7 @@ function renderClips() {
+   el("clip-list").replaceChildren(...shots.map((event) => h("button", {
+     class:"clip-row" + (event.id === activeId ? " active" : ""), type:"button",
+     "aria-pressed":String(event.id === activeId), onclick:() => markActive(event.id)
+-  }, h("span", {class:"minute " + (event.team === "tus" ? "away" : "")}, event.minute + "′"),
++  }, h("span", {class:"minute " + (event.team === teamIds[1] ? "away" : "")}, event.minute ? event.minute + "′" : clock(event.clip)),
+   h("span", {}, playerName(event)), h("span", {class:"outcome"}, labels[event.outcome]))));
+ }
+ function playerStatus(message, ready = false) {
+@@ -186,7 +192,7 @@ function loadStudioVideo(seconds) {
+     if (generation === studioPlayerGeneration && !studioPlayerReady) playerStatus(fallback);
+   }, 12000);
+ 
+-  const iframe = videoFrame(seconds, "AzamTV Kenya match highlights", false);
++  const iframe = videoFrame(seconds, fixture.sourceLabel ?? "AzamTV Kenya match highlights", false);
+   const url = new URL(iframe.src);
+   url.searchParams.set("enablejsapi", "1");
+   url.searchParams.set("origin", window.location.origin);
+@@ -285,7 +291,7 @@ function renderPlayers() {
+ }
+ function renderSummary() {
+   const shots = events.filter((event) => event.type === "shot");
+-  const pairs = (items) => ["nau","tus"].map((team) => items.filter((e) => e.team === team).length).join(" : ");
++  const pairs = (items) => teamIds.map((team) => items.filter((e) => e.team === team).length).join(" : ");
+   el("metrics").replaceChildren(...[["Tagged shots", pairs(shots)], ["Shots on target", pairs(shots.filter((e) => ["on","goal"].includes(e.outcome)))], ["Tagged events",events.length]].map(([title,value]) => h("div",{class:"metric"},h("span",{},title),h("strong",{},String(value)))));
+ }
+ 
+@@ -299,13 +305,15 @@ function syncFields(preferred) {
+   fields.x.required = fields.y.required = type === "shot";
+   renderDraftPitch();
+ }
+-function prepareForm(event) {
++function prepareForm(event, reviewing = false) {
+   editId = event?.id ?? null;
++  proposalId = reviewing ? event.id : null;
+   form.reset();
+   fields.clip.setCustomValidity("");
+-  el("form-title").textContent = event ? "Edit event" : "New event";
+-  el("delete-tag").hidden = !event;
+-  el("form-status").textContent = "";
++  el("form-title").textContent = reviewing ? "Review suggestion" : event ? "Edit event" : "New event";
++  el("delete-tag").hidden = !event || reviewing;
++  el("dismiss-proposal").hidden = !reviewing;
++  el("form-status").textContent = reviewing ? "Verify the clip and complete the tag before saving." : "";
+   if (event) {
+     for (const key of ["team","type","minute","player","assist","x","y","notes"]) fields[key].value = event[key] ?? "";
+     fields.clip.value = clock(event.clip);
+@@ -316,16 +324,65 @@ function prepareForm(event) {
+ function renderLog() {
+   el("event-count").textContent = events.length + (events.length === 1 ? " tagged event" : " tagged events");
+   el("event-log").replaceChildren(...sorted(events).map((event) => h("div",{class:"event-row"},
+-    h("span",{class:"minute"},event.minute+"′"),
++    h("span",{class:"minute"},event.minute ? event.minute+"′" : clock(event.clip)),
+     h("div",{},playerName(event),h("small",{},labels[event.type] + " · " + labels[event.outcome] + " · " + clock(event.clip))),
+     h("button",{class:"secondary",type:"button", onclick:() => {
+       prepareForm(event); loadStudioVideo(event.clip); el("form-title").scrollIntoView({block:"nearest"});
+     }},"Edit"))));
+   if (!events.length) el("event-log").append(h("p",{class:"empty"},"No events yet."));
+ }
++function renderReview() {
++  if (!fixture.suggestions) return;
++  el("review").hidden = false;
++  const filter = el("review-filter").value;
++  const pending = fixture.suggestions.filter((event) => !dismissed.has(event.id) && !events.some((saved) => saved.id === event.id));
++  const filtered = pending.filter((event) => filter === "all" || event.type === filter);
++  el("review-count").textContent = pending.length + " pending · reviewed tags only in player totals";
++  el("review-list").replaceChildren(...filtered.map((event) => h("div",{class:"event-row"},
++    h("span",{class:"minute"},clock(event.clip)),
++    h("div",{},labels[event.type] + " · " + teams[event.team],h("small",{},event.notes)),
++    h("button",{class:"secondary",type:"button",onclick:() => {
++      prepareForm(event,true); loadStudioVideo(event.clip); el("form-title").scrollIntoView({block:"nearest"});
++    }},"Review"))));
++  if (!filtered.length) el("review-list").append(h("p",{class:"empty"},"No pending suggestions in this view."));
++}
++
++function renderFixture() {
++  if (!isBandari) return;
++  document.title = "Touchline · Bandari vs Gor Mahia";
++  el("fixture-switch").textContent = "Nairobi vs Tusker";
++  el("fixture-switch").href = "?match=nairobi";
++  el("source-coverage").href = clipUrl(0);
++  el("fixture-reference").href = fixture.reference;
++  el("match-date").textContent = "24 NOV 2019";
++  el("home-code").textContent = "BAN";
++  el("away-code").textContent = "GOR";
++  el("home-name").textContent = teams[teamIds[0]];
++  el("away-name").textContent = teams[teamIds[1]];
++  el("home-score").textContent = "0";
++  el("away-score").textContent = "2";
++  el("match-venue").textContent = "Mbaraki Sports Club · Mombasa";
++  el("match-coverage").textContent = fixture.coverage;
++  el("source-label").textContent = fixture.sourceLabel;
++  el("analysis-context").textContent = "Review automated suggestions against the video. Player totals and the shot map use saved tags.";
++  el("directions").textContent = "Normalize attacking directions: Bandari right, Gor Mahia left.";
++  fields.team.replaceChildren(...Object.entries(teams).map(([id,name]) => h("option",{value:id},name)));
++  if (!fixture.automatic) return;
++  const stats = fixture.automatic;
++  const shares = stats.classified ? stats.possession[0] + "% · " + stats.possession[1] + "%" : "Unavailable";
++  const panel = el("automatic");
++  panel.hidden = false;
++  panel.replaceChildren(h("div",{class:"panel-top"},h("div",{},h("h3",{},"Automatic pass"),
++      h("p",{},stats.method))),
++    h("div",{class:"metrics auto-metrics"},...[
++      ["Bandari · Gor possession",shares],
++      ["Samples classifiable", stats.classified + " / " + stats.total],
++      ["Team-change candidates",stats.turnovers]
++    ].map(([label,value]) => h("div",{class:"metric"},h("span",{},label),h("strong",{},String(value))))));
++}
+ function render() {
+   if (!shotEvents().some((event) => event.id === activeId)) { activeId = shotEvents()[0]?.id; previewPlaying = false; }
+-  renderSummary(); renderMap(); renderClips(); renderPlayers(); renderLog();
++  renderSummary(); renderMap(); renderClips(); renderPlayers(); renderLog(); renderReview();
+ }
+ 
+ form.addEventListener("submit", (submit) => {
+@@ -333,14 +390,15 @@ form.addEventListener("submit", (submit) => {
+   const [minutes,seconds] = fields.clip.value.split(":").map(Number);
+   const clip = minutes*60+seconds;
+   if (clip >= fixture.duration) {
+-    fields.clip.setCustomValidity("Enter a time inside the 10:35 highlights video."); fields.clip.reportValidity(); return;
++    fields.clip.setCustomValidity("Enter a time inside the source video."); fields.clip.reportValidity(); return;
+   }
+   const event = {
+     id:editId || (globalThis.crypto?.randomUUID?.() ?? String(Date.now())),
+     team:fields.team.value,type:fields.type.value,outcome:fields.outcome.value,
+     player:fields.player.value.trim(),minute:fields.minute.value,clip,
+     assist:el("assist-field").hidden ? "" : fields.assist.value.trim(),
+-    notes:fields.notes.value.trim()
++    notes:fields.notes.value.trim(),
++    source:proposalId || events.find((item) => item.id === editId)?.source ? "reviewed suggestion" : "manual"
+   };
+   if (event.type === "shot") { event.x = fields.x.valueAsNumber; event.y = fields.y.valueAsNumber; }
+   events = [...events.filter((other) => other.id !== event.id), event];
+@@ -357,6 +415,13 @@ el("centre-tab").addEventListener("click", () => showStudio(false));
+ el("tag-tab").addEventListener("click", () => showStudio(true));
+ document.querySelector("[data-studio]").addEventListener("click", () => { showStudio(true); prepareForm(); });
+ el("capture-time").addEventListener("click", captureStudioTime);
++el("review-filter").addEventListener("change", renderReview);
++el("dismiss-proposal").addEventListener("click", () => {
++  if (!proposalId) return;
++  dismissed.add(proposalId);
++  try { localStorage.setItem(storageKey + "-dismissed",JSON.stringify([...dismissed])); } catch {}
++  prepareForm(); renderReview();
++});
+ el("new-tag").addEventListener("click", () => prepareForm());
+ el("delete-tag").addEventListener("click", () => {
+   if (editId && window.confirm("Delete this tag?")) {
+@@ -365,11 +430,12 @@ el("delete-tag").addEventListener("click", () => {
+   }
+ });
+ el("export").addEventListener("click", () => {
+-  const json = JSON.stringify({fixture:fixture.name, source:clipUrl(0), coverage:"Tagged highlights only", events:sorted(events)}, null, 2);
++  const json = JSON.stringify({fixture:fixture.name, source:clipUrl(0), coverage:fixture.coverage ?? "Tagged highlights only", events:sorted(events)}, null, 2);
+   const url = URL.createObjectURL(new Blob([json],{type:"application/json"}));
+-  const link = h("a",{href:url,download:"nairobi-united-tusker-events.json"});
++  const link = h("a",{href:url,download:isBandari ? "bandari-gor-mahia-events.json" : "nairobi-united-tusker-events.json"});
+   link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+ });
++renderFixture();
+ prepareForm();
+ render();
+ 
+diff --git a/dist/index.html b/dist/index.html
+index 8660159..af722d6 100644
+--- a/dist/index.html
++++ b/dist/index.html
+@@ -7,6 +7,7 @@
+ <title>Touchline · Nairobi United vs Tusker</title>
+ <link rel="stylesheet" href="./style.css">
+ <script defer src="./fixture.js"></script>
++<script defer src="./bandari.js"></script>
+ <script defer src="./app.js"></script>
+ </head>
+ <body>
+@@ -14,21 +15,22 @@
+   <div class="shell mast-inner">
+     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Touchline</div>
+     <nav aria-label="Workspace"><button id="centre-tab" class="nav-item selected" aria-current="page">Match centre</button><button id="tag-tab" class="nav-item">Tagging studio</button></nav>
+-    <a class="source" href="https://www.youtube.com/watch?v=VxkpR7Duqg8" target="_blank" rel="noopener">Source footage</a>
++    <a id="fixture-switch" class="source" href="?match=bandari">Bandari vs Gor Mahia</a><a id="source-coverage" class="source source-video" href="https://www.youtube.com/watch?v=VxkpR7Duqg8" target="_blank" rel="noopener">Source footage</a>
+   </div>
+ </header>
+ <main class="shell">
+   <section class="hero" aria-label="Match result">
+-    <div class="match-meta"><span>KENYAN PREMIER LEAGUE</span><span class="dot"></span><span>2 DEC 2026</span></div>
++    <div class="match-meta"><span>KENYAN PREMIER LEAGUE</span><span class="dot"></span><span id="match-date">2 DEC 2026</span></div>
+     <div class="scoreboard">
+-      <div class="team home"><span class="tile home-tile" aria-hidden="true">NU</span><h1>Nairobi United</h1></div>
+-      <div class="score"><span class="scoreline">2 <span>–</span> 0</span><span class="final">FULL TIME</span></div>
+-      <div class="team away"><span class="tile away-tile" aria-hidden="true">TFC</span><h2>Tusker FC</h2></div>
++      <div class="team home"><span class="tile home-tile" aria-hidden="true" id="home-code">NU</span><h1 id="home-name">Nairobi United</h1></div>
++      <div class="score"><span class="scoreline"><b id="home-score">2</b> <span>–</span> <b id="away-score">0</b></span><span class="final">FULL TIME</span></div>
++      <div class="team away"><span class="tile away-tile" aria-hidden="true" id="away-code">TFC</span><h2 id="away-name">Tusker FC</h2></div>
+     </div>
+-    <div class="hero-footer"><span>Nairobi, Kenya</span><span class="coverage"><i></i> Highlights sample</span></div>
++    <div class="hero-footer"><span id="match-venue">Nairobi, Kenya</span><span class="coverage"><i></i><span id="match-coverage">Highlights sample</span></span></div>
+   </section>
+   <section id="centre">
+-    <div class="section-title"><div><h2>Match analysis</h2><p>Player totals reflect tagged highlights. Shot locations are estimated from video.</p></div><button class="primary" data-studio>Tag an event</button></div>
++    <div class="section-title"><div><h2>Match analysis</h2><p id="analysis-context">Player totals reflect tagged highlights. Shot locations are estimated from video.</p></div><button class="primary" data-studio>Tag an event</button></div>
++    <section id="automatic" class="panel automatic" hidden></section>
+     <section id="metrics" class="metrics" aria-label="Tagged event summary"></section>
+     <div class="analysis">
+       <section class="panel map-panel">
+@@ -37,7 +39,7 @@
+         <div class="legend"><span><i class="marker goal"></i> Goal</span><span><i class="marker on"></i> On target</span><span><i class="marker off"></i> Off target</span><span><i class="marker blocked"></i> Blocked</span></div>
+       </section>
+       <section class="panel clip-panel">
+-        <div class="panel-top"><div><h3>Shot clips</h3><p>AzamTV Kenya match highlights</p></div></div>
++        <div class="panel-top"><div><h3>Shot clips</h3><p id="source-label">AzamTV Kenya match highlights</p></div></div>
+         <div id="clip-detail"></div><div id="clip-list" class="clip-list" aria-label="Shot clips"></div>
+       </section>
+     </div>
+@@ -50,6 +52,7 @@
+     <div class="section-title"><div><h2>Tagging studio</h2><p>Log a match moment against the source video. Changes are saved in this browser.</p></div><button id="export" class="secondary">Export events (JSON)</button></div>
+     <div class="studio-grid">
+       <section class="panel"><div class="panel-top"><div><h3>Match footage</h3><p>Play or scrub the video, then capture the clip start.</p></div></div><div id="studio-video" class="studio-video"></div><p class="capture-status" id="player-status" role="status"></p>
++      <div id="review" hidden><div class="panel-top inner-top"><div><h3>Review suggestions</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter suggestions"><option value="all">All types</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div id="review-list" class="event-log"></div></div>
+       <div class="panel-top inner-top"><div><h3>Event log</h3><p id="event-count"></p></div><button class="secondary" id="new-tag">New tag</button></div><div id="event-log" class="event-log"></div></section>
+       <form class="panel tag-form" id="tag-form">
+         <div class="panel-top"><div><h3 id="form-title">New event</h3><p id="form-status" role="status" aria-live="polite"></p></div></div>
+@@ -58,17 +61,17 @@
+           <label>Player <span class="optional">Optional if unidentified</span><input name="player" list="player-names" maxlength="70" placeholder="Player name"><datalist id="player-names"></datalist></label>
+           <label>Outcome<select name="outcome" required></select></label>
+           <div id="assist-field"><label>Assist <span class="optional">Optional</span><input name="assist" list="player-names" maxlength="70" placeholder="Player name"></label></div>
+-          <div class="form-row"><label>Match minute<input name="minute" required placeholder="e.g. 85 or 90+3" maxlength="7" pattern="[0-9]{1,3}(\+[0-9]{1,2})?"></label><label>Clip start (mm:ss)<input name="clip" required placeholder="e.g. 08:30" maxlength="6" pattern="[0-9]{1,2}:[0-5][0-9]"></label></div>
++          <div class="form-row"><label>Match minute<input name="minute" required placeholder="e.g. 85 or 90+3" maxlength="7" pattern="[0-9]{1,3}(\+[0-9]{1,2})?"></label><label>Clip start (mm:ss)<input name="clip" required placeholder="e.g. 08:30" maxlength="7" pattern="[0-9]{1,3}:[0-5][0-9]"></label></div>
+           <button type="button" class="secondary capture-button" id="capture-time" disabled>Use current video time</button>
+           <div id="location-fields"><label class="location-label">Shot location <span class="optional">Click the pitch or enter coordinates</span></label><div id="tag-map" class="pitch-wrap"></div>
+-            <div class="form-row coords"><label>X · left to right<input name="x" type="number" min="0" max="100" step="any" placeholder="0–100"></label><label>Y · top to bottom<input name="y" type="number" min="0" max="100" step="any" placeholder="0–100"></label></div><p class="map-hint">Nairobi attacks right. Tusker attacks left. Coordinates are normalized.</p></div>
++            <div class="form-row coords"><label>X · left to right<input name="x" type="number" min="0" max="100" step="any" placeholder="0–100"></label><label>Y · top to bottom<input name="y" type="number" min="0" max="100" step="any" placeholder="0–100"></label></div><p class="map-hint" id="directions">Nairobi attacks right. Tusker attacks left. Coordinates are normalized.</p></div>
+           <label>Notes <span class="optional">Optional</span><textarea name="notes" maxlength="240" rows="2" placeholder="What happened?"></textarea></label>
+-          <div class="form-actions"><button type="submit" class="primary">Save tag</button><button type="button" id="delete-tag" class="danger" hidden>Delete tag</button></div>
++          <div class="form-actions"><button type="submit" class="primary">Save tag</button><button type="button" id="dismiss-proposal" class="danger" hidden>Reject suggestion</button><button type="button" id="delete-tag" class="danger" hidden>Delete tag</button></div>
+         </div>
+       </form>
+     </div>
+   </section>
+-  <footer><span>Touchline · Independent analysis prototype</span><a href="https://www.sofascore.com/football/match/nairobi-united-tusker-fc/WufbsPYcc" target="_blank" rel="noopener">Fixture reference</a></footer>
++  <footer><span>Touchline · Independent analysis prototype</span><a id="fixture-reference" href="https://www.sofascore.com/football/match/nairobi-united-tusker-fc/WufbsPYcc" target="_blank" rel="noopener">Fixture reference</a></footer>
+ </main>
+ </body>
+ </html>
+diff --git a/dist/style.css b/dist/style.css
+index 7a3761e..ac4641d 100644
+--- a/dist/style.css
++++ b/dist/style.css
+@@ -139,3 +139,8 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:22px 2px;colo
+ .capture-status{margin:8px 17px 0;font-size:13px}
+ .capture-button{justify-self:start}
+ .capture-button:disabled{opacity:.52;cursor:default}
++
++.automatic{margin-bottom:14px}.auto-metrics{margin:0 17px 16px}.auto-metrics strong{font-size:24px}
++.scoreline b{font:inherit}.source-video{margin-left:0}
++#review-filter{width:auto;margin:0}.event-log{max-height:420px;overflow:auto}
++@media(max-width:540px){#fixture-switch{display:inline-block;font-size:10px;padding:5px;margin-left:auto}.source-video{display:none}}

@@ -1,0 +1,441 @@
+"use strict";
+const isBandari = new URLSearchParams(location.search).get("match") === "bandari";
+const fixture = isBandari ? window.bandariFixture : window.touchlineFixture;
+const teams = fixture.teams ?? { nau: "Nairobi United", tus: "Tusker FC" };
+const shortTeams = fixture.shortTeams ?? { nau: "Nairobi", tus: "Tusker" };
+const teamIds = Object.keys(teams);
+const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "Goal", on: "On target", off: "Off target", blocked: "Blocked", complete: "Complete", incomplete: "Incomplete", kept: "Held", parried: "Parried", yellow: "Yellow", red: "Red", tackle: "Tackle", interception: "Interception", foul: "Foul", corner: "Corner", offside: "Offside", turnover: "Turnover", won: "Won", lost: "Lost", recovered: "Recovered", deflected: "Deflected", committed: "Committed", wonFoul: "Won foul", awarded: "Awarded", dispossessed: "Dispossessed", miscontrol: "Miscontrol" };
+const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol"] };
+const storageKey = isBandari ? "touchline-bandari-gor-v1" : "touchline-nairobi-tusker-2026-v1";
+const el = (id) => document.getElementById(id);
+const form = el("tag-form");
+const fields = form.elements;
+let storageWorking = true;
+let events = restore();
+let dismissed = new Set();
+try { dismissed = new Set(JSON.parse(localStorage.getItem(storageKey + "-dismissed") || "[]")); } catch {}
+let proposalId = null;
+let activeId = events.find((event) => event.type === "shot" && event.outcome === "goal")?.id ?? events.find((event) => event.type === "shot")?.id;
+let selectedMapTeam = "all";
+let selectedPlayerTeam = "all";
+let editId = null;
+let previewPlaying = false;
+let studioPlayer;
+let studioVideoRequested = false;
+let queuedStudioTime = 0;
+let studioPlayerReady = false;
+let studioPlayerGeneration = 0;
+
+function restore() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved)) return saved;
+  } catch {
+    storageWorking = false;
+  }
+  return structuredClone(fixture.events);
+}
+
+function storeEvents() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(events));
+    storageWorking = true;
+  } catch {
+    storageWorking = false;
+  }
+}
+
+function h(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === "class") node.className = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2).toLowerCase(), value);
+    else node.setAttribute(key, value);
+  }
+  for (const child of children) node.append(child);
+  return node;
+}
+function clock(seconds) {
+  return [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, "0")).join(":");
+}
+function clipUrl(second) {
+  return "https://www.youtube.com/watch?v=" + fixture.video + "&t=" + second + "s";
+}
+function playerName(event) { return event.player || teams[event.team] + " · unidentified"; }
+function order(event) {
+  if (!event.minute) return 100000 + event.clip;
+  const [minute, added = 0] = event.minute.split("+").map(Number);
+  return minute * 100 + added;
+}
+function sorted(items) { return [...items].sort((a, b) => order(a) - order(b) || a.clip - b.clip); }
+function shotEvents() {
+  return sorted(events.filter((event) => event.type === "shot" && (selectedMapTeam === "all" || event.team === selectedMapTeam)));
+}
+function markActive(id) {
+  activeId = id;
+  previewPlaying = false;
+  renderMap();
+  renderClips();
+}
+function showStudio(show) {
+  el("studio").hidden = !show;
+  el("centre").hidden = show;
+  for (const [id, selected] of [["centre-tab", !show], ["tag-tab", show]]) {
+    el(id).classList.toggle("selected", selected);
+    if (selected) el(id).setAttribute("aria-current", "page"); else el(id).removeAttribute("aria-current");
+  }
+  if (show && !studioVideoRequested) loadStudioVideo(0);
+  if (!show && studioPlayerReady) studioPlayer.pauseVideo();
+}
+
+function pitch() {
+  const field = h("div", {class:"pitch"});
+  for (const spec of ["half", "circle", "penalty left", "penalty right", "six left", "six right", "arc arc-left", "arc arc-right", "woodwork left", "woodwork right"]) {
+    field.append(h("span", {class:"line " + spec, "aria-hidden":"true"}));
+  }
+  for (const x of [10.5, 50, 89.5]) {
+    const dot = h("span", {class:"dot-pitch", "aria-hidden":"true"});
+    dot.style.left = x + "%";
+    field.append(dot);
+  }
+  return field;
+}
+function marker(field, event, draft = false) {
+  const type = draft ? "span" : "button";
+  const className = "marker " + event.outcome + (event.team === teamIds[1] ? " away" : "") + (draft ? " draft" : event.id === activeId ? " active" : "");
+  const description = draft ? "Selected shot location" : event.minute + "′ " + playerName(event) + " · " + labels[event.outcome];
+  const point = h(type, {class:className, title:description, "aria-label":description});
+  if (!draft) {
+    point.type = "button";
+    point.setAttribute("aria-pressed", String(event.id === activeId));
+    point.addEventListener("click", () => markActive(event.id));
+  }
+  point.style.left = event.x + "%";
+  point.style.top = event.y + "%";
+  field.append(point);
+}
+function filters(container, value, update) {
+  container.replaceChildren(...[["all","All"], ...Object.entries(shortTeams)].map(([key, title]) =>
+    h("button", {type:"button", "aria-pressed":String(key === value), onclick:() => update(key)}, title)));
+}
+function renderMap() {
+  const field = pitch();
+  for (const event of shotEvents()) if (Number.isFinite(event.x) && Number.isFinite(event.y)) marker(field, event);
+  el("shot-map").replaceChildren(field);
+  filters(el("map-filters"), selectedMapTeam, (team) => {
+    selectedMapTeam = team;
+    markActive(shotEvents()[0]?.id);
+  });
+}
+function renderDraftPitch() {
+  const field = pitch();
+  const x = fields.x.valueAsNumber;
+  const y = fields.y.valueAsNumber;
+  if ([x, y].every((coord) => Number.isFinite(coord) && coord >= 0 && coord <= 100)) {
+    marker(field, {x,y,team:fields.team.value,outcome:fields.outcome.value}, true);
+  }
+  field.addEventListener("click", (click) => {
+    const bounds = field.getBoundingClientRect();
+    fields.x.value = Math.max(0, Math.min(100, Math.round((click.clientX - bounds.left) / bounds.width * 100)));
+    fields.y.value = Math.max(0, Math.min(100, Math.round((click.clientY - bounds.top) / bounds.height * 100)));
+    renderDraftPitch();
+  });
+  el("tag-map").replaceChildren(field);
+}
+function videoFrame(seconds, title, play, length) {
+  const params = new URLSearchParams({ start:String(seconds), autoplay:play ? "1" : "0", rel:"0" });
+  if (length) params.set("end", String(Math.min(fixture.duration, seconds + length)));
+  return h("iframe", {class:"embed", src:"https://www.youtube-nocookie.com/embed/" + fixture.video + "?" + params, title,
+    allow:"accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen:"", referrerpolicy:"strict-origin-when-cross-origin"});
+}
+function externalVideo(second) {
+  return h("a", {href:clipUrl(second), target:"_blank", rel:"noopener"}, "Open on YouTube");
+}
+function renderClips() {
+  const shots = shotEvents();
+  const active = shots.find((event) => event.id === activeId);
+  if (!active) {
+    el("clip-detail").replaceChildren(h("p",{class:"empty"},"No shots tagged for this selection."));
+  } else {
+    const tile = h("div", {class:"clip-tile"}, h("strong", {}, playerName(active)),
+      h("p", {}, active.minute + "′ · " + labels[active.outcome] + " · " + clock(active.clip) + " in source"));
+    if (previewPlaying) tile.append(videoFrame(active.clip, "Clip: " + playerName(active), true, 14));
+    tile.append(h("div", {class:"controls"},
+      h("button", {class:"primary", type:"button", onclick:() => { previewPlaying = !previewPlaying; renderClips(); }}, previewPlaying ? "Close player" : "Play clip"),
+      externalVideo(active.clip)));
+    el("clip-detail").replaceChildren(tile);
+  }
+  el("clip-list").replaceChildren(...shots.map((event) => h("button", {
+    class:"clip-row" + (event.id === activeId ? " active" : ""), type:"button",
+    "aria-pressed":String(event.id === activeId), onclick:() => markActive(event.id)
+  }, h("span", {class:"minute " + (event.team === teamIds[1] ? "away" : "")}, event.minute ? event.minute + "′" : clock(event.clip)),
+  h("span", {}, playerName(event)), h("span", {class:"outcome"}, labels[event.outcome]))));
+}
+function playerStatus(message, ready = false) {
+  studioPlayerReady = ready;
+  el("capture-time").disabled = !ready;
+  el("player-status").textContent = message;
+}
+
+function loadStudioVideo(seconds) {
+  queuedStudioTime = seconds;
+  if (studioPlayerReady) {
+    studioPlayer.seekTo(seconds, true);
+    el("studio-source-link").href = clipUrl(seconds);
+    return;
+  }
+  if (studioVideoRequested) return;
+  studioVideoRequested = true;
+  const generation = ++studioPlayerGeneration;
+  const fallback = "The embedded player is unavailable. Open YouTube and enter the clip time manually.";
+  const timeout = window.setTimeout(() => {
+    if (generation === studioPlayerGeneration && !studioPlayerReady) playerStatus(fallback);
+  }, 12000);
+
+  const iframe = videoFrame(seconds, fixture.sourceLabel ?? "AzamTV Kenya match highlights", false);
+  const url = new URL(iframe.src);
+  url.searchParams.set("enablejsapi", "1");
+  url.searchParams.set("origin", window.location.origin);
+  iframe.src = url.href;
+  iframe.id = "studio-iframe";
+  const link = externalVideo(seconds);
+  link.id = "studio-source-link";
+  el("studio-video").replaceChildren(h("div", {class:"clip-tile"}, iframe, link));
+  playerStatus("Connecting to the video player…");
+
+  function connect() {
+    if (generation !== studioPlayerGeneration || !window.YT?.Player) return;
+    studioPlayer = new window.YT.Player(iframe, {
+      events: {
+        onReady({target}) {
+          if (generation !== studioPlayerGeneration) return;
+          window.clearTimeout(timeout);
+          if (queuedStudioTime !== seconds) target.seekTo(queuedStudioTime, true);
+          link.href = clipUrl(queuedStudioTime);
+          playerStatus("Play or pause the video, then use its current time.", true);
+        },
+        onError() {
+          if (generation !== studioPlayerGeneration) return;
+          window.clearTimeout(timeout);
+          playerStatus(fallback);
+        }
+      }
+    });
+  }
+
+  if (window.YT?.Player) connect();
+  else {
+    window.onYouTubeIframeAPIReady = connect;
+    const script = h("script", {src:"https://www.youtube.com/iframe_api", onerror:() => {
+      window.clearTimeout(timeout);
+      if (generation === studioPlayerGeneration) playerStatus(fallback);
+    }});
+    document.head.append(script);
+  }
+}
+
+function captureStudioTime() {
+  const time = studioPlayerReady ? studioPlayer?.getCurrentTime() : undefined;
+  if (!Number.isFinite(time) || time < 0 || time >= fixture.duration) {
+    el("form-status").textContent = "Move to a moment inside the video, then try again.";
+    return;
+  }
+  fields.clip.value = clock(Math.floor(time));
+  fields.clip.setCustomValidity("");
+  el("form-status").textContent = "Captured " + fields.clip.value + ".";
+}
+
+function tally() {
+  const players = new Map();
+  function get(team, name) {
+    const key = team + "|" + name.toLocaleLowerCase("en");
+    if (!players.has(key)) players.set(key,{team,name,shots:0,on:0,goals:0,assists:0,passes:0,complete:0,saves:0,cards:0,tackles:0,interceptions:0,fouls:0,turnovers:0});
+    return players.get(key);
+  }
+  for (const event of events) {
+    if (event.player) {
+      const row = get(event.team, event.player);
+      if (event.type === "shot") {
+        row.shots++;
+        if (event.outcome === "goal" || event.outcome === "on") row.on++;
+        if (event.outcome === "goal") row.goals++;
+      } else if (event.type === "pass") {
+        row.passes++;
+        if (event.outcome === "complete") row.complete++;
+      } else if (event.type === "save") row.saves++;
+      else if (event.type === "card") row.cards++;
+      else if (event.type === "tackle" && event.outcome === "won") row.tackles++;
+      else if (event.type === "interception") row.interceptions++;
+      else if (event.type === "foul" && event.outcome === "committed") row.fouls++;
+      else if (event.type === "turnover") row.turnovers++;
+    }
+    if (event.type === "shot" && event.outcome === "goal" && event.assist) get(event.team,event.assist).assists++;
+  }
+  return [...players.values()].sort((a,b) => b.goals-a.goals || b.assists-a.assists || b.shots-a.shots || a.name.localeCompare(b.name));
+}
+function renderPlayers() {
+  const rows = tally();
+  filters(el("player-filters"), selectedPlayerTeam, (team) => { selectedPlayerTeam = team; renderPlayers(); });
+  el("player-names").replaceChildren(...rows.filter((row) => row.team === fields.team.value).map(({name}) => h("option", {value:name})));
+  const filtered = rows.filter((row) => selectedPlayerTeam === "all" || row.team === selectedPlayerTeam);
+  const body = filtered.map((row) => {
+    const firstShot = shotEvents().find((event) => event.team === row.team && event.player.toLowerCase() === row.name.toLowerCase())
+      || sorted(events).find((event) => event.type === "shot" && event.team === row.team && event.player.toLowerCase() === row.name.toLowerCase());
+    const name = firstShot ? h("button", {type:"button", onclick:() => {
+      selectedMapTeam = "all"; markActive(firstShot.id); el("shot-map").scrollIntoView({block:"nearest"});
+    }}, row.name) : row.name;
+    return h("tr", {}, h("td", {},name,h("small",{},shortTeams[row.team])),
+      ...[row.shots,row.on,row.goals,row.assists,row.passes ? row.complete+"/"+row.passes : "—",row.saves,row.cards,row.tackles,row.interceptions,row.fouls,row.turnovers].map((value) => h("td",{},String(value))));
+  });
+  el("player-rows").replaceChildren(...(body.length ? body : [h("tr", {}, h("td", {colspan:"12", class:"empty"}, "No identified players in this sample."))]));
+}
+function renderSummary() {
+  const shots = events.filter((event) => event.type === "shot");
+  const pairs = (items) => teamIds.map((team) => items.filter((e) => e.team === team).length).join(" : ");
+  el("metrics").replaceChildren(...[["Tagged shots", pairs(shots)], ["Shots on target", pairs(shots.filter((e) => ["on","goal"].includes(e.outcome)))], ["Tagged events",events.length]].map(([title,value]) => h("div",{class:"metric"},h("span",{},title),h("strong",{},String(value)))));
+}
+
+function syncFields(preferred) {
+  const type = fields.type.value;
+  const value = preferred || fields.outcome.value;
+  fields.outcome.replaceChildren(...outcomes[type].map((key) => h("option",{value:key},labels[key])));
+  if (outcomes[type].includes(value)) fields.outcome.value = value;
+  el("location-fields").hidden = type !== "shot";
+  el("assist-field").hidden = type !== "shot" || fields.outcome.value !== "goal";
+  fields.x.required = fields.y.required = type === "shot";
+  renderDraftPitch();
+}
+function prepareForm(event, reviewing = false) {
+  editId = event?.id ?? null;
+  proposalId = reviewing ? event.id : null;
+  form.reset();
+  fields.clip.setCustomValidity("");
+  el("form-title").textContent = reviewing ? "Review suggestion" : event ? "Edit event" : "New event";
+  el("delete-tag").hidden = !event || reviewing;
+  el("dismiss-proposal").hidden = !reviewing;
+  el("form-status").textContent = reviewing ? "Verify the clip and complete the tag before saving." : "";
+  if (event) {
+    for (const key of ["team","type","minute","player","assist","x","y","notes"]) fields[key].value = event[key] ?? "";
+    fields.clip.value = clock(event.clip);
+  }
+  syncFields(event?.outcome);
+  renderPlayers();
+}
+function renderLog() {
+  el("event-count").textContent = events.length + (events.length === 1 ? " tagged event" : " tagged events");
+  el("event-log").replaceChildren(...sorted(events).map((event) => h("div",{class:"event-row"},
+    h("span",{class:"minute"},event.minute ? event.minute+"′" : clock(event.clip)),
+    h("div",{},playerName(event),h("small",{},labels[event.type] + " · " + labels[event.outcome] + " · " + clock(event.clip))),
+    h("button",{class:"secondary",type:"button", onclick:() => {
+      prepareForm(event); loadStudioVideo(event.clip); el("form-title").scrollIntoView({block:"nearest"});
+    }},"Edit"))));
+  if (!events.length) el("event-log").append(h("p",{class:"empty"},"No events yet."));
+}
+function renderReview() {
+  if (!fixture.suggestions) return;
+  el("review").hidden = false;
+  const filter = el("review-filter").value;
+  const pending = fixture.suggestions.filter((event) => !dismissed.has(event.id) && !events.some((saved) => saved.id === event.id));
+  const filtered = pending.filter((event) => filter === "all" || event.type === filter);
+  el("review-count").textContent = pending.length + " pending · reviewed tags only in player totals";
+  el("review-list").replaceChildren(...filtered.map((event) => h("div",{class:"event-row"},
+    h("span",{class:"minute"},clock(event.clip)),
+    h("div",{},labels[event.type] + " · " + teams[event.team],h("small",{},event.notes)),
+    h("button",{class:"secondary",type:"button",onclick:() => {
+      prepareForm(event,true); loadStudioVideo(event.clip); el("form-title").scrollIntoView({block:"nearest"});
+    }},"Review"))));
+  if (!filtered.length) el("review-list").append(h("p",{class:"empty"},"No pending suggestions in this view."));
+}
+
+function renderFixture() {
+  if (!isBandari) return;
+  document.title = "Touchline · Bandari vs Gor Mahia";
+  el("fixture-switch").textContent = "Nairobi vs Tusker";
+  el("fixture-switch").href = "?match=nairobi";
+  el("source-coverage").href = clipUrl(0);
+  el("fixture-reference").href = fixture.reference;
+  el("match-date").textContent = "24 NOV 2019";
+  el("home-code").textContent = "BAN";
+  el("away-code").textContent = "GOR";
+  el("home-name").textContent = teams[teamIds[0]];
+  el("away-name").textContent = teams[teamIds[1]];
+  el("home-score").textContent = "0";
+  el("away-score").textContent = "2";
+  el("match-venue").textContent = "Mbaraki Sports Club · Mombasa";
+  el("match-coverage").textContent = fixture.coverage;
+  el("source-label").textContent = fixture.sourceLabel;
+  el("analysis-context").textContent = "Review automated suggestions against the video. Player totals and the shot map use saved tags.";
+  el("directions").textContent = "Normalize attacking directions: Bandari right, Gor Mahia left.";
+  fields.team.replaceChildren(...Object.entries(teams).map(([id,name]) => h("option",{value:id},name)));
+  if (!fixture.automatic) return;
+  const stats = fixture.automatic;
+  const shares = stats.possession ? stats.possession[0] + "% · " + stats.possession[1] + "% (of " + stats.classified + " classified samples, 1 per " + stats.samplingSeconds + " s)" : "Not measured: only " + stats.classified + " of " + stats.total + " samples could be attributed to a team";
+  const panel = el("automatic");
+  panel.hidden = false;
+  panel.replaceChildren(h("div",{class:"panel-top"},h("div",{},h("h3",{},"Automatic pass"),
+      h("p",{},stats.method))),
+    h("div",{class:"metrics auto-metrics"},...[
+      ["Bandari · Gor possession",shares],
+      ["Samples classifiable", stats.classified + " / " + stats.total],
+      ["Team-change candidates",stats.turnovers]
+    ].map(([label,value]) => h("div",{class:"metric"},h("span",{},label),h("strong",{},String(value))))));
+}
+function render() {
+  if (!shotEvents().some((event) => event.id === activeId)) { activeId = shotEvents()[0]?.id; previewPlaying = false; }
+  renderSummary(); renderMap(); renderClips(); renderPlayers(); renderLog(); renderReview();
+}
+
+form.addEventListener("submit", (submit) => {
+  submit.preventDefault();
+  const [minutes,seconds] = fields.clip.value.split(":").map(Number);
+  const clip = minutes*60+seconds;
+  if (clip >= fixture.duration) {
+    fields.clip.setCustomValidity("Enter a time inside the source video."); fields.clip.reportValidity(); return;
+  }
+  const event = {
+    id:editId || (globalThis.crypto?.randomUUID?.() ?? String(Date.now())),
+    team:fields.team.value,type:fields.type.value,outcome:fields.outcome.value,
+    player:fields.player.value.trim(),minute:fields.minute.value,clip,
+    assist:el("assist-field").hidden ? "" : fields.assist.value.trim(),
+    notes:fields.notes.value.trim(),
+    source:proposalId || events.find((item) => item.id === editId)?.source ? "reviewed suggestion" : "manual"
+  };
+  if (event.type === "shot") { event.x = fields.x.valueAsNumber; event.y = fields.y.valueAsNumber; }
+  events = [...events.filter((other) => other.id !== event.id), event];
+  if (event.type === "shot") { selectedMapTeam = "all"; activeId = event.id; previewPlaying = false; }
+  storeEvents(); prepareForm(event); render();
+  el("form-status").textContent = storageWorking ? "Tag saved." : "Tag saved for this session. Export to keep it.";
+});
+fields.clip.addEventListener("input", () => fields.clip.setCustomValidity(""));
+fields.type.addEventListener("change", () => syncFields());
+fields.outcome.addEventListener("change", () => syncFields());
+fields.team.addEventListener("change", () => { renderPlayers(); renderDraftPitch(); });
+for (const key of ["x","y"]) fields[key].addEventListener("input", renderDraftPitch);
+el("centre-tab").addEventListener("click", () => showStudio(false));
+el("tag-tab").addEventListener("click", () => showStudio(true));
+document.querySelector("[data-studio]").addEventListener("click", () => { showStudio(true); prepareForm(); });
+el("capture-time").addEventListener("click", captureStudioTime);
+el("review-filter").addEventListener("change", renderReview);
+el("dismiss-proposal").addEventListener("click", () => {
+  if (!proposalId) return;
+  dismissed.add(proposalId);
+  try { localStorage.setItem(storageKey + "-dismissed",JSON.stringify([...dismissed])); } catch {}
+  prepareForm(); renderReview();
+});
+el("new-tag").addEventListener("click", () => prepareForm());
+el("delete-tag").addEventListener("click", () => {
+  if (editId && window.confirm("Delete this tag?")) {
+    events = events.filter((event) => event.id !== editId); storeEvents(); prepareForm(); render();
+    el("form-status").textContent = storageWorking ? "Tag deleted." : "Tag deleted for this session.";
+  }
+});
+el("export").addEventListener("click", () => {
+  const json = JSON.stringify({fixture:fixture.name, source:clipUrl(0), coverage:fixture.coverage ?? "Tagged highlights only", events:sorted(events)}, null, 2);
+  const url = URL.createObjectURL(new Blob([json],{type:"application/json"}));
+  const link = h("a",{href:url,download:isBandari ? "bandari-gor-mahia-events.json" : "nairobi-united-tusker-events.json"});
+  link.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+renderFixture();
+prepareForm();
+render();
+

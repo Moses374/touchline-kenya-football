@@ -1,0 +1,321 @@
+{
+ "match": "Chelsea 3-0 Liverpool, Stamford Bridge, 5 Dec 2026",
+ "sources": {
+  "gradient_fc": "https://fc.gradientsports.com/match/19722070/events (user screenshots + pasted player table)",
+  "sports_mole": "goal minutes, red card minute (web search result, not opened)"
+ },
+ "type": "MATCH-LEVEL AND PLAYER-LEVEL TOTALS ONLY. No event timestamps or positions. Not model output.",
+ "team_totals_gradient": {
+  "shots": [
+   23,
+   9
+  ],
+  "shots_on_target": [
+   10,
+   2
+  ],
+  "possession": [
+   54,
+   46
+  ],
+  "passes": [
+   488,
+   420
+  ],
+  "pass_accuracy": [
+   84,
+   81
+  ],
+  "tackles": [
+   17,
+   21
+  ],
+  "fouls": [
+   13,
+   13
+  ],
+  "yellow": [
+   4,
+   4
+  ],
+  "red": [
+   0,
+   0
+  ],
+  "corners": [
+   7,
+   3
+  ]
+ },
+ "goal_minutes_sports_mole": {
+  "Caicedo": 17,
+  "Emegha": 82,
+  "Estevao": 87
+ },
+ "red_card_sports_mole": "Barcola 60'",
+ "chelsea_players": {
+  "Pedro Neto": {
+   "minutes": 83,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 1,
+   "passes": 38
+  },
+  "Morgan Rogers": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 2,
+   "shots_on_target": 1,
+   "passes": 53
+  },
+  "Cole Palmer": {
+   "minutes": 83,
+   "goals": 0,
+   "assists": 0,
+   "shots": 4,
+   "shots_on_target": 0,
+   "passes": 31
+  },
+  "Emmanuel Emegha": {
+   "minutes": 29,
+   "goals": 1,
+   "assists": 0,
+   "shots": 3,
+   "shots_on_target": 2,
+   "passes": 2
+  },
+  "Danny Welbeck": {
+   "minutes": 61,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 1,
+   "passes": 11
+  },
+  "Estevao": {
+   "minutes": 7,
+   "goals": 1,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 1,
+   "passes": 6
+  },
+  "Moises Caicedo": {
+   "minutes": 90,
+   "goals": 1,
+   "assists": 1,
+   "shots": 1,
+   "shots_on_target": 1,
+   "passes": 70
+  },
+  "Romeo Lavia": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 54
+  },
+  "Valentin Barco": {
+   "minutes": 7,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 5
+  },
+  "Pep Chavarria": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 2,
+   "shots_on_target": 0,
+   "passes": 44
+  },
+  "Levi Colwill": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 64
+  },
+  "Joshua Kofi Acheampong": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 0,
+   "passes": 47
+  },
+  "Malo Gusto": {
+   "minutes": 17,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 13
+  },
+  "Marco Palestra": {
+   "minutes": 73,
+   "goals": 0,
+   "assists": 0,
+   "shots": 2,
+   "shots_on_target": 0,
+   "passes": 14
+  },
+  "Emiliano Martinez": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 36
+  }
+ },
+ "liverpool_players": {
+  "Alexander Isak": {
+   "minutes": 64,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 0,
+   "passes": 8
+  },
+  "Rio Ngumoha": {
+   "minutes": 7,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 6
+  },
+  "Victor Munoz": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 0,
+   "passes": 21
+  },
+  "Lewis Koumas": {
+   "minutes": 26,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 5
+  },
+  "Bradley Barcola": {
+   "minutes": 60,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 0,
+   "passes": 16
+  },
+  "Dominik Szoboszlai": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 2,
+   "shots_on_target": 0,
+   "passes": 40
+  },
+  "Florian Wirtz": {
+   "minutes": 83,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 1,
+   "passes": 39
+  },
+  "James McConnell": {
+   "minutes": 1,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 5
+  },
+  "Trey Nyoni": {
+   "minutes": 26,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 28
+  },
+  "Alexis Mac Allister": {
+   "minutes": 64,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 28
+  },
+  "Virgil van Dijk": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 56
+  },
+  "Ronald Araujo": {
+   "minutes": 83,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 33
+  },
+  "Jeremy Jacquet": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 45
+  },
+  "Milos Kerkez": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 47
+  },
+  "Joe Gomez": {
+   "minutes": 7,
+   "goals": 0,
+   "assists": 0,
+   "shots": 1,
+   "shots_on_target": 0,
+   "passes": 2
+  },
+  "Alisson": {
+   "minutes": 90,
+   "goals": 0,
+   "assists": 0,
+   "shots": 0,
+   "shots_on_target": 0,
+   "passes": 41
+  }
+ },
+ "reconciliation": {
+  "chelsea_shots_player_sum": 18,
+  "chelsea_sot_player_sum": 7,
+  "liverpool_shots_player_sum": 7,
+  "liverpool_sot_player_sum": 1,
+  "chelsea_passes_player_sum": 488,
+  "liverpool_passes_player_sum": 420
+ },
+ "discrepancies": [
+  "Player shot/SoT sums are below the team totals (23/10 Chelsea, 9/2 Liverpool): the pasted tables are incomplete or classify shots differently.",
+  "Gradient shows 0 red cards and 4-4 yellows, but the pasted table gives Barcola a red and Sports Mole reports a 60' red card.",
+  "Liverpool goalkeeper row in the paste was cut off after the passes column."
+ ]
+}

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An independent Kenyan football match analysis prototype.">
+<title>Touchline · Nairobi United vs Tusker</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./fixture.js"></script>
+<script defer src="./bandari.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="shell mast-inner">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Touchline</div>
+    <nav aria-label="Workspace"><button id="centre-tab" class="nav-item selected" aria-current="page">Match centre</button><button id="tag-tab" class="nav-item">Tagging studio</button></nav>
+    <a id="fixture-switch" class="source" href="?match=bandari">Bandari vs Gor Mahia</a><a id="source-coverage" class="source source-video" href="https://www.youtube.com/watch?v=VxkpR7Duqg8" target="_blank" rel="noopener">Source footage</a>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" aria-label="Match result">
+    <div class="match-meta"><span>KENYAN PREMIER LEAGUE</span><span class="dot"></span><span id="match-date">2 DEC 2026</span></div>
+    <div class="scoreboard">
+      <div class="team home"><span class="tile home-tile" aria-hidden="true" id="home-code">NU</span><h1 id="home-name">Nairobi United</h1></div>
+      <div class="score"><span class="scoreline"><b id="home-score">2</b> <span>–</span> <b id="away-score">0</b></span><span class="final">FULL TIME</span></div>
+      <div class="team away"><span class="tile away-tile" aria-hidden="true" id="away-code">TFC</span><h2 id="away-name">Tusker FC</h2></div>
+    </div>
+    <div class="hero-footer"><span id="match-venue">Nairobi, Kenya</span><span class="coverage"><i></i><span id="match-coverage">Highlights sample</span></span></div>
+  </section>
+  <section id="centre">
+    <div class="section-title"><div><h2>Match analysis</h2><p id="analysis-context">Player totals reflect tagged highlights. Shot locations are estimated from video.</p></div><button class="primary" data-studio>Tag an event</button></div>
+    <section id="automatic" class="panel automatic" hidden></section>
+    <section id="metrics" class="metrics" aria-label="Tagged event summary"></section>
+    <div class="analysis">
+      <section class="panel map-panel">
+        <div class="panel-top"><div><h3>Shot map</h3><p>Select a marker to preview the clip.</p></div><div id="map-filters" class="switch" role="group" aria-label="Filter shot map"></div></div>
+        <div id="shot-map" class="pitch-wrap"></div>
+        <div class="legend"><span><i class="marker goal"></i> Goal</span><span><i class="marker on"></i> On target</span><span><i class="marker off"></i> Off target</span><span><i class="marker blocked"></i> Blocked</span></div>
+      </section>
+      <section class="panel clip-panel">
+        <div class="panel-top"><div><h3>Shot clips</h3><p id="source-label">AzamTV Kenya match highlights</p></div></div>
+        <div id="clip-detail"></div><div id="clip-list" class="clip-list" aria-label="Shot clips"></div>
+      </section>
+    </div>
+    <section class="panel player-panel">
+      <div class="panel-top"><div><h3>Player stats</h3><p>Players identified in tagged events</p></div><div id="player-filters" class="switch" role="group" aria-label="Filter player stats"></div></div>
+      <div class="table-wrap"><table><thead><tr><th scope="col">Player</th><th scope="col">Shots</th><th scope="col">On target</th><th scope="col">Goals</th><th scope="col">Assists</th><th scope="col">Passes</th><th scope="col">Saves</th><th scope="col">Cards</th><th scope="col">Tackles</th><th scope="col">Interceptions</th><th scope="col">Fouls</th><th scope="col">Turnovers</th></tr></thead><tbody id="player-rows"></tbody></table></div>
+    </section>
+  </section>
+  <section id="studio" hidden>
+    <div class="section-title"><div><h2>Tagging studio</h2><p>Log a match moment against the source video. Changes are saved in this browser.</p></div><button id="export" class="secondary">Export events (JSON)</button></div>
+    <div class="studio-grid">
+      <section class="panel"><div class="panel-top"><div><h3>Match footage</h3><p>Play or scrub the video, then capture the clip start.</p></div></div><div id="studio-video" class="studio-video"></div><p class="capture-status" id="player-status" role="status"></p>
+      <div id="review" hidden><div class="panel-top inner-top"><div><h3>Review suggestions</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter suggestions"><option value="all">All types</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div id="review-list" class="event-log"></div></div>
+      <div class="panel-top inner-top"><div><h3>Event log</h3><p id="event-count"></p></div><button class="secondary" id="new-tag">New tag</button></div><div id="event-log" class="event-log"></div></section>
+      <form class="panel tag-form" id="tag-form">
+        <div class="panel-top"><div><h3 id="form-title">New event</h3><p id="form-status" role="status" aria-live="polite"></p></div></div>
+        <div class="form-body">
+          <div class="form-row"><label>Team<select name="team" required><option value="nau">Nairobi United</option><option value="tus">Tusker FC</option></select></label><label>Event<select name="type" required><option value="shot">Shot</option><option value="pass">Pass</option><option value="save">Save</option><option value="card">Card</option><option value="tackle">Tackle</option><option value="interception">Interception</option><option value="foul">Foul</option><option value="corner">Corner</option><option value="offside">Offside</option><option value="turnover">Turnover</option></select></label></div>
+          <label>Player <span class="optional">Optional if unidentified</span><input name="player" list="player-names" maxlength="70" placeholder="Player name"><datalist id="player-names"></datalist></label>
+          <label>Outcome<select name="outcome" required></select></label>
+          <div id="assist-field"><label>Assist <span class="optional">Optional</span><input name="assist" list="player-names" maxlength="70" placeholder="Player name"></label></div>
+          <div class="form-row"><label>Match minute<input name="minute" required placeholder="e.g. 85 or 90+3" maxlength="7" pattern="[0-9]{1,3}(\+[0-9]{1,2})?"></label><label>Clip start (mm:ss)<input name="clip" required placeholder="e.g. 08:30" maxlength="7" pattern="[0-9]{1,3}:[0-5][0-9]"></label></div>
+          <button type="button" class="secondary capture-button" id="capture-time" disabled>Use current video time</button>
+          <div id="location-fields"><label class="location-label">Shot location <span class="optional">Click the pitch or enter coordinates</span></label><div id="tag-map" class="pitch-wrap"></div>
+            <div class="form-row coords"><label>X · left to right<input name="x" type="number" min="0" max="100" step="any" placeholder="0–100"></label><label>Y · top to bottom<input name="y" type="number" min="0" max="100" step="any" placeholder="0–100"></label></div><p class="map-hint" id="directions">Nairobi attacks right. Tusker attacks left. Coordinates are normalized.</p></div>
+          <label>Notes <span class="optional">Optional</span><textarea name="notes" maxlength="240" rows="2" placeholder="What happened?"></textarea></label>
+          <div class="form-actions"><button type="submit" class="primary">Save tag</button><button type="button" id="dismiss-proposal" class="danger" hidden>Reject suggestion</button><button type="button" id="delete-tag" class="danger" hidden>Delete tag</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+  <footer><span>Touchline · Independent analysis prototype</span><a id="fixture-reference" href="https://www.sofascore.com/football/match/nairobi-united-tusker-fc/WufbsPYcc" target="_blank" rel="noopener">Fixture reference</a></footer>
+</main>
+</body>
+</html>
+

@@ -1,0 +1,51 @@
+# Pipeline test on non-Kenyan footage (Chelsea v Liverpool, 720p, 50 fps)
+
+Source: `Replay Football Matches - 16969437809389.mp4` (Codex outputs). Used only to test the tooling, not for Bandari results.
+Window: source 600-680 s, sampled every 2 s (40 samples). Scripts: `bandari-analysis/validate_ball.py`, `validate_possession.py`. Outputs: `test-footage/`.
+
+## Ball model (letterboxed 1280 input, cubic resize)
+| Input | Samples | Top candidate >= 0.095 | >= 0.15 |
+|---|---|---|---|
+| 720p native | 40 | 23 | 14 |
+| same frames downscaled to 640x360 | 40 | 17 | 10 |
+
+Hit counts only; correctness was checked by eye on the first 20 crops (`cheliv_ball_0.jpg`): roughly 7 clear balls, 6 probable, 7 false (boots, socks, a jacket badge). False positives mostly scored 0.07-0.12, so >= 0.15 was cleaner here. This is one clip and a by-eye check, not a measured precision.
+
+## Possession logic (`build_dataset.view`, kit rules swapped to blue/red)
+2 of 40 samples classified (604 s red: looks right; 670 s blue: ball sits between a red and a blue player, doubtful). The strict gates leave most samples "unknown", which is the intended failure mode.
+
+## What this says about Bandari
+Resolution alone cut hits only from 23 to 17 on close footage, so the Bandari 360p problem is mostly the ball being 3-5 px in wide shots. Higher-resolution Bandari footage is still needed. No possession number is supported.
+
+## Bandari 720p goal-1 window (source 3706-3740 s, 2 Hz, 68 samples)
+Source: full 720p download (`bandari-analysis/hires/full720.mp4`, local only, git-ignored).
+- Ball model, letterboxed 1280: first 20 crops checked by eye (`hires/goal1_ball_0.jpg`): 18 correct, 2 false (on a boot/foot). Both false ones scored below 0.10; every correct one scored 0.13 or higher. So at 720p the ball is found in this window, unlike the 360p scan.
+- Team control (`validate_possession.py`, `relaxed.py`): still only 2 of 68 samples attributed. Cause is the kit classifier, not the ball: the nearest player to the ball is often unclassified (keeper, heavily zoomed player, grass inside the shirt crop). The shirt crop and thresholds were tuned for 360p. No possession figure is supported.
+
+## Chelsea v Liverpool reference (`test-footage/reference/chelsea_liverpool_20261205_reference.json`)
+Gradient totals and the pasted player table. Passes reconcile exactly (488 / 420). Player shot sums (18 / 7 on target Chelsea) fall short of team totals (23 / 10), and Gradient's 0 red cards conflicts with a Barcola red in the table and a 60' red in a news report. No timestamps, so it cannot tune event timing.
+
+## Kit classifier re-tune (720p), `bandari-analysis/kit.py`
+Torso crop (20-80% width, 15-55% height), grass pixels masked out, then white / blue / red / dark shares. B = Bandari blue, G = Gor white, K = red goalkeeper, O = dark referee, ? = unknown.
+- Hand-labelled 60 crops from the goal-1 window (3706-3740 s) to set the rules: 55 of 60 exact, no blue/white swaps (the misses were 2 white players and 3 referees left as unknown).
+- Held-out check: 60 crops from the goal-2 window (4975-5000 s), labelled by eye. 6 crops (face close-ups, mixed kits) were excluded as ambiguous. On the other 54: new rule 52 correct, 0 wrong team, 2 unknown; the old 360p rule 49 correct, 0 wrong team, 5 unknown. Small samples, one person labelling, two windows from the same match.
+- Not yet wired into `build_dataset.py`; `relaxed.py` uses it.
+
+## Why team control is still sparse (goal-1 window, 68 samples)
+Ball score >= 0.15 in 26 samples; the nearest player was within 0.5 player-heights of the ball in 8; attributable to a team in 6 (4 of those were the red goalkeeper). So the kit classifier was not the main limit. The ball is often in open space between players, which this nearest-player rule cannot attribute. No possession figure is supported from this scan.
+
+## Dense control tiers (`bandari-analysis/control.py`), goal-1 window 3706-3730 s, 5 Hz, 720p
+Per sample: ball picked from the ball model (score >= 0.15, or a weak >= 0.08 candidate close to the previous ball position), nearest kit-classified player by distance / player height. `controlled` = within 0.5 heights with a 0.25 margin over the nearest opponent; `likely` = within 1.0 with a 0.4 margin; otherwise loose / no ball.
+- 120 samples: 21 Bandari, 5 Gor Mahia, 13 goalkeeper (orange, believed Bandari's: sponsor text visible in a close-up), 7 unknown kit, 13 loose, 61 no usable ball (close-ups, replays). Attributed to a side or keeper: 39 of 120 (33%). The 21:5 split only describes this 24 s window, not the match.
+- Manual check: 36 samples (every 3rd), labelled by eye by me, from the same window. 20 had no clear owner and were left unlabelled. Of 16 labelled, 11 were attributed correctly, 0 wrongly, 5 missed (4 close-up keeper frames with no ball detected, 1 loose frame). Very small and labelled by the same person who tuned the rules; treat as a smoke test, not accuracy.
+- Match clock: the on-screen clock reads 44:44 at source 3709 s and 45:05 at about 3730 s, so the first-half offset is about 1025 s, consistent with the 1022 s in the handoff. The clock continues past 45:00 into added time.
+- Not done: other windows, turnover/shot/pass candidates, review-queue wiring.
+
+## Turnover candidates, three more 720p windows (5 Hz) — not validated
+`bandari-analysis/turnover.py` -> `bandari-analysis/hires/turnover_candidates.json`. A candidate is a Bandari<->Gor Mahia change in attributed control where the new side holds for 2+ samples; it is stored as a window of possible change (`from_t`..`to_t`), never a single invented time.
+| Window | Samples | Attributed to a side | Candidates |
+|---|---|---|---|
+| d2 4975-5000 s | 125 | 21 | 4 |
+| pa 1350-1400 s | 250 | 31 | 1 |
+| pb 5350-5400 s | 250 | 51 | 11 |
+Attribution is 12-20% of samples in these windows (rest: no usable ball, loose ball, unknown kit, keeper). These candidates have NOT been checked against video; many may be camera cuts, replays or sparse-sample artefacts. They are review-queue inputs, not turnovers. The first run of pa/pb by a subagent was cut off and was re-run in full.

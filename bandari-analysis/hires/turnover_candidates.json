@@ -1,0 +1,282 @@
+{
+  "windows": {
+    "d2": {
+      "source": "hires/d2_control.json",
+      "summary": {
+        "samples": 125,
+        "attributed": 21,
+        "counts_by_state": {
+          "no-ball": 88,
+          "unknown-kit": 8,
+          "ban": 8,
+          "gor": 13,
+          "loose": 6,
+          "keeper": 2
+        },
+        "candidates": 4
+      },
+      "candidates": [
+        {
+          "from_t": 4977.8,
+          "to_t": 4979.0,
+          "gap_s": 1.2,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "likely",
+          "to_tier": "likely",
+          "new_side_run_length": 2,
+          "window_of_possible_change": [
+            4977.8,
+            4979.0
+          ]
+        },
+        {
+          "from_t": 4979.4,
+          "to_t": 4980.4,
+          "gap_s": 1.0,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "controlled",
+          "to_tier": "likely",
+          "new_side_run_length": 2,
+          "window_of_possible_change": [
+            4979.4,
+            4980.4
+          ]
+        },
+        {
+          "from_t": 4981.2,
+          "to_t": 4981.4,
+          "gap_s": 0.2,
+          "from_side": "ban",
+          "to_side": "gor",
+          "from_tier": "controlled",
+          "to_tier": "likely",
+          "new_side_run_length": 6,
+          "window_of_possible_change": [
+            4981.2,
+            4981.4
+          ]
+        },
+        {
+          "from_t": 4984.2,
+          "to_t": 4985.0,
+          "gap_s": 0.8,
+          "from_side": "ban",
+          "to_side": "gor",
+          "from_tier": "controlled",
+          "to_tier": "controlled",
+          "new_side_run_length": 4,
+          "window_of_possible_change": [
+            4984.2,
+            4985.0
+          ]
+        }
+      ]
+    },
+    "pa": {
+      "source": "hires/pa_control.json",
+      "summary": {
+        "samples": 250,
+        "attributed": 31,
+        "counts_by_state": {
+          "no-ball": 173,
+          "loose": 32,
+          "gor": 27,
+          "unknown-kit": 7,
+          "keeper": 7,
+          "ban": 4
+        },
+        "candidates": 1
+      },
+      "candidates": [
+        {
+          "from_t": 1375.6,
+          "to_t": 1379.4,
+          "gap_s": 3.8,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "controlled",
+          "to_tier": "controlled",
+          "new_side_run_length": 2,
+          "window_of_possible_change": [
+            1375.6,
+            1379.4
+          ]
+        }
+      ]
+    },
+    "pb": {
+      "source": "hires/pb_control.json",
+      "summary": {
+        "samples": 250,
+        "attributed": 51,
+        "counts_by_state": {
+          "no-ball": 138,
+          "loose": 36,
+          "gor": 21,
+          "unknown-kit": 12,
+          "ban": 30,
+          "keeper": 13
+        },
+        "candidates": 11
+      },
+      "candidates": [
+        {
+          "from_t": 5353.4,
+          "to_t": 5353.8,
+          "gap_s": 0.4,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "likely",
+          "to_tier": "likely",
+          "new_side_run_length": 3,
+          "window_of_possible_change": [
+            5353.4,
+            5353.8
+          ]
+        },
+        {
+          "from_t": 5354.4,
+          "to_t": 5354.6,
+          "gap_s": 0.2,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "controlled",
+          "to_tier": "controlled",
+          "new_side_run_length": 4,
+          "window_of_possible_change": [
+            5354.4,
+            5354.6
+          ]
+        },
+        {
+          "from_t": 5357.6,
+          "to_t": 5359.4,
+          "gap_s": 1.8,
+          "from_side": "ban",
+          "to_side": "gor",
+          "from_tier": "likely",
+          "to_tier": "controlled",
+          "new_side_run_length": 2,
+          "window_of_possible_change": [
+            5357.6,
+            5359.4
+          ]
+        },
+        {
+          "from_t": 5362.0,
+          "to_t": 5362.6,
+          "gap_s": 0.6,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "controlled",
+          "to_tier": "controlled",
+          "new_side_run_length": 3,
+          "window_of_possible_change": [
+            5362.0,
+            5362.6
+          ]
+        },
+        {
+          "from_t": 5365.2,
+          "to_t": 5366.0,
+          "gap_s": 0.8,
+          "from_side": "ban",
+          "to_side": "gor",
+          "from_tier": "likely",
+          "to_tier": "controlled",
+          "new_side_run_length": 2,
+          "window_of_possible_change": [
+            5365.2,
+            5366.0
+          ]
+        },
+        {
+          "from_t": 5367.2,
+          "to_t": 5367.8,
+          "gap_s": 0.6,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "controlled",
+          "to_tier": "controlled",
+          "new_side_run_length": 4,
+          "window_of_possible_change": [
+            5367.2,
+            5367.8
+          ]
+        },
+        {
+          "from_t": 5369.0,
+          "to_t": 5369.2,
+          "gap_s": 0.2,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "controlled",
+          "to_tier": "likely",
+          "new_side_run_length": 3,
+          "window_of_possible_change": [
+            5369.0,
+            5369.2
+          ]
+        },
+        {
+          "from_t": 5370.4,
+          "to_t": 5370.8,
+          "gap_s": 0.4,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "likely",
+          "to_tier": "controlled",
+          "new_side_run_length": 2,
+          "window_of_possible_change": [
+            5370.4,
+            5370.8
+          ]
+        },
+        {
+          "from_t": 5372.4,
+          "to_t": 5373.4,
+          "gap_s": 1.0,
+          "from_side": "ban",
+          "to_side": "gor",
+          "from_tier": "likely",
+          "to_tier": "likely",
+          "new_side_run_length": 6,
+          "window_of_possible_change": [
+            5372.4,
+            5373.4
+          ]
+        },
+        {
+          "from_t": 5383.4,
+          "to_t": 5384.2,
+          "gap_s": 0.8,
+          "from_side": "gor",
+          "to_side": "ban",
+          "from_tier": "likely",
+          "to_tier": "likely",
+          "new_side_run_length": 8,
+          "window_of_possible_change": [
+            5383.4,
+            5384.2
+          ]
+        },
+        {
+          "from_t": 5391.6,
+          "to_t": 5393.6,
+          "gap_s": 2.0,
+          "from_side": "ban",
+          "to_side": "gor",
+          "from_tier": "controlled",
+          "to_tier": "controlled",
+          "new_side_run_length": 3,
+          "window_of_possible_change": [
+            5391.6,
+            5393.6
+          ]
+        }
+      ]
+    }
+  }
+}

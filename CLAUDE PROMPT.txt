@@ -1,0 +1,23 @@
+Continue my Touchline Kenyan football analytics prototype. Read START HERE.md, inspect the local source and analysis scripts, and pick up from the handoff. The target match is Bandari FC vs Gor Mahia, played 24 November 2019 (0–2), with this full broadcast: https://www.youtube.com/watch?v=nX0OPcMymaA.
+
+Desktop handoff:
+C:\Users\Moses\Desktop\Touchline Claude Handoff
+
+I want independent Opta-style match data grounded in the footage, starting with team possession and turnovers. Then surface timestamped shot and pass suggestions in Touchline so I can review them against the video. I want to eventually submit other matches through the same process. Keep the original Nairobi United vs Tusker fixture and its working timestamp capture available.
+
+Proceed in this order:
+1. Verify the end-to-end local UI, the Bandari match clock, and blue/white kit classification. The broadcast has long studio and half-time segments. Identify live play, stoppages, replays, closeups and missing footage, and keep source-video time separate from match elapsed time.
+2. Diagnose the zero-candidate 360p ball sample before claiming possession. Inspect known moments and compare with higher-resolution footage if accessible. Check dedicated-model preprocessing, player-to-ball distance normalized by apparent scale, and short tracking windows through cuts. Use an independent short manual sample to assess whether ball and team assignments are reliable. Leave obscured, contested and uncertain play explicitly classified or unclassified as appropriate. Report the denominator and sampling cadence beside every possession number.
+3. Produce turnover candidates from sustained changes of team control. Treat sparse samples as windows of possible change. Generate shot and pass candidates from denser windows, with the exact source time, lead-in clip, team, optional player, suggested outcome, observable evidence and review status. Cite manually sourced goals as match references, separately from model detections. Never fill numbers or player IDs just to complete a table.
+4. Hook the candidates into the Bandari review queue. Support clip playback, correction, acceptance and rejection. Only approved events should feed player and team totals or the shot map. Leave uncalibrated shot positions unknown until reviewed. Verify this workflow and show what’s measured, estimated, or still unavailable. Compare with a manually tagged subset and record timing error, false positives, misses and coverage.
+5. Keep the Site private. Use https://touchline-kenya-match-centre.casqades-6651.chatgpt.site as the existing deployment if the relevant authorized deployment tools are available. There are no credentials in this handoff. If you cannot update the existing private Site, deliver the verified local prototype instead and state that plainly.
+
+Technical pointers:
+- Run the website locally from kenya-match-centre/dist as documented. Analysis uses local Python, FFmpeg and ONNX, with models already in bandari-analysis.
+- The current draft uses separate player and ball JSONL on shared video timestamps. See FRAMES in build_dataset.py for expected batches. Start with a short validation slice instead of committing to long blind scans. The initial pass used sparse four-second sampling for the broad estimate and planned denser two/three-Hz windows for candidates.
+- The single-camera TikTok is a tracking reference, not a ready-made event classifier. Opta's public rules are useful for event definitions. Off-ball coverage and a separately validated xG model are later work.
+- Original Codex workspace, where completed background results may appear:
+  C:\Users\Moses\Documents\Codex\2026-12-12\https-github-com-bradautomates-claude-video\work\bandari-analysis
+- Last deployed source commit: 9a67c893b960a735a05be463e3cfba7e15fe0090. The copy contains newer, undeployed Bandari edits.
+
+Create a usable verified result and tell me what the footage actually supported. Start by reading local files. Do not assume the interrupted automatic run completed.

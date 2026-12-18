@@ -1,0 +1,13 @@
+.env
+.env.*
+*.part
+*.part-*
+*.ytdl
+*.info.json
+__pycache__/
+.venv/
+node_modules/
+
+# local-only large downloads and scratch outputs
+bandari-analysis/hires/*.mp4
+bandari-analysis/hires/*.part
