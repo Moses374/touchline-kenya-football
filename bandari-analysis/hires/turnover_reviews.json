@@ -1,0 +1,18 @@
+{
+  "auto-turnover-720p-d2-4977800-4979000": {"status":"rejected","notes":"The white challenger gets near the ball, but Bandari collects it back in the centre circle. No settled Gor possession before the recovery."},
+  "auto-turnover-720p-d2-4979400-4980400": {"status":"rejected","notes":"Bandari lofts the ball from the centre circle. The white assignment is on the ball in flight, with no Gor control at that point."},
+  "auto-turnover-720p-d2-4981200-4981400": {"status":"confirmed","outcome":"intercepted","observedWindow":[4980.8,4981.4],"notes":"Gor Mahia No. 19 takes Bandari's lofted ball under pressure and carries away from two blue shirts."},
+  "auto-turnover-720p-d2-4984200-4985000": {"status":"rejected","notes":"The same Gor attacker continues his dribble. The nearby Bandari defender never establishes control."},
+  "auto-turnover-720p-pa-1375600-1379400": {"status":"rejected","notes":"The ball is stationary beside the goalkeeper before the restart. The later marking at midfield follows a player's feet while the ball remains by the keeper."},
+  "auto-turnover-720p-pb-5353400-5353800": {"status":"rejected","notes":"A short midfield challenge sends the ball to another blue shirt. The white challenger does not bring the ball under control."},
+  "auto-turnover-720p-pb-5354400-5354600": {"status":"rejected","notes":"The blue midfielder keeps dribbling. One frame jumps to the white player's boot across the halfway line."},
+  "auto-turnover-720p-pb-5357600-5359400": {"status":"inconclusive","notes":"The ball is hard to separate from the far touchline and the players' feet. The wide view does not resolve who controlled it on either side of the gap."},
+  "auto-turnover-720p-pb-5362000-5362600": {"status":"rejected","notes":"A blue defender reaches the delivery in traffic and the ball goes back into the air. There is no sustained Bandari control at the flagged moment."},
+  "auto-turnover-720p-pb-5365200-5366000": {"status":"rejected","notes":"A blue player sends a dropping ball back into a crowd at the edge of the box. A first-time clearance in the scramble does not establish prior Bandari control."},
+  "auto-turnover-720p-pb-5367200-5367800": {"status":"rejected","notes":"The blue attacker is working the ball through a crowd. A white defender is close to the ball at the first timestamp, but does not take control."},
+  "auto-turnover-720p-pb-5369000-5369200": {"status":"rejected","notes":"The same blue attacker has the ball before and after the single white assignment."},
+  "auto-turnover-720p-pb-5370400-5370800": {"status":"rejected","notes":"The ball is contested around the blue attacker. One detection jumps across the frame to the goal area, and the clip does not show a separate Gor possession."},
+  "auto-turnover-720p-pb-5372400-5373400": {"status":"inconclusive","notes":"Gor Mahia reaches the rolling ball near the touchline. The view does not establish whether the pursuing Bandari player controlled it before the pickup."},
+  "auto-turnover-720p-pb-5383400-5384200": {"status":"rejected","notes":"The players contest the ball by the line and it rolls across the back. There is no controlled Gor touch followed by a Bandari reception at the flagged times."},
+  "auto-turnover-720p-pb-5391600-5393600": {"status":"confirmed","outcome":"intercepted","observedWindow":[5393.9,5394.5],"notes":"Bandari sends the ball upfield from the back. A white shirt near halfway gathers it and plays on for Gor Mahia. The model marked the recovery slightly early."}
+}

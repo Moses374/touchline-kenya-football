@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import statistics
+from turnover import candidate_flags
 
 root = Path(__file__).resolve().parent
 site = root.parent / "kenya-match-centre" / "dist"
@@ -11,6 +12,7 @@ FRAMES = [("half1","half1"),("half2","half2"),("passingA","passingA"),("passingB
 TEAM = ["ban","gor"]
 FULL_KEYS = {"half1","half2"}
 TURNOVER_FILE = root / "hires" / "turnover_candidates.json"
+TURNOVER_REVIEWS = root / "hires" / "turnover_reviews.json"
 REFERENCE_FILE = root / "hires" / "review_reference.json"
 
 def read(name):
@@ -72,6 +74,8 @@ def turnover_suggestions():
     events = []
     coverage = {"classified": 0, "total": 0, "samplingHz": 5, "windows": len(windows)}
     for name, window in windows.items():
+        control_file = TURNOVER_FILE.with_name(f"{name}_control.json")
+        samples = json.loads(control_file.read_text(encoding="utf-8")) if control_file.is_file() else []
         coverage["classified"] += window["summary"]["attributed"]
         coverage["total"] += window["summary"]["samples"]
         for candidate in window["candidates"]:
@@ -81,10 +85,32 @@ def turnover_suggestions():
                 "type": "turnover", "team": candidate["from_side"], "toTeam": candidate["to_side"],
                 "minute": match_minute(end), "clip": max(0, math.floor(start) - 3),
                 "sourceWindow": [start, end], "evidence": "720p team-control model",
+                "screeningFlags": candidate_flags(candidate, samples) if samples else ["Control samples unavailable"],
                 "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
                 "reviewStatus": "pending"
             })
     return events, coverage
+
+
+def reviewed_turnovers(suggestions):
+    if not TURNOVER_REVIEWS.is_file():
+        return [], {}
+    reviews = json.loads(TURNOVER_REVIEWS.read_text(encoding="utf-8"))
+    events = []
+    candidates = {item["id"]: item for item in suggestions if item["type"] == "turnover"}
+    for key, review in reviews.items():
+        candidate = candidates[key]
+        if review["status"] != "confirmed":
+            continue
+        start, end = review["observedWindow"]
+        events.append({
+            "id": key, "type": "turnover", "team": candidate["team"], "toTeam": candidate["toTeam"],
+            "minute": match_minute(end), "clip": min(candidate["clip"], math.floor(start) - 3),
+            "sourceWindow": candidate["sourceWindow"], "observedWindow": [start, end],
+            "outcome": review["outcome"], "notes": review["notes"],
+            "source": "reviewed suggestion", "evidence": "Manual 720p footage review"
+        })
+    return events, reviews
 
 
 def reference_suggestions():
@@ -176,14 +202,17 @@ def build():
         # Use the 720p team-control windows in preference to the sparse turnover heuristic.
         proposed = [event for event in proposed if event["type"] != "turnover"]
     events = sorted([*compact(proposed), *turnovers, *reference_suggestions()], key=lambda event: event["clip"])
+    confirmed, reviews = reviewed_turnovers(events)
     meta={
         "teams":{"ban":"Bandari FC","gor":"Gor Mahia"},"shortTeams":{"ban":"Bandari","gor":"Gor"},
         "name":"Bandari FC 0–2 Gor Mahia · 24 November 2019","video":"nX0OPcMymaA","duration":7848,
         "coverage":"Automatic sample","sourceLabel":"Kenyan Premier League full broadcast",
         "reference":"https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
-        "events":[],"suggestions":events,
+        "events":confirmed,"suggestions":events,"reviews":reviews,
         "automatic":{"possession":possession,"classifiedShare":round(classified/max(len(full),1),3),"samplingSeconds":4,"classified":classified,"total":len(full),
-          "turnovers":sum(e["type"]=="turnover" for e in events),"states":dict(counts),"coverageByWindow":coverage,
+          "turnovers":sum(e["type"]=="turnover" for e in events),
+          "supportedTurnovers":sum(not e["screeningFlags"] for e in turnovers),
+          "states":dict(counts),"coverageByWindow":coverage,
           "method":"Team control among classifiable samples only. Both halves sampled every four seconds, with denser windows for event suggestions. Stoppages and camera cuts can still affect the estimate."},
     }
     if dense_coverage is not None:

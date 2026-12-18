@@ -5,15 +5,20 @@ const teams = fixture.teams ?? { nau: "Nairobi United", tus: "Tusker FC" };
 const shortTeams = fixture.shortTeams ?? { nau: "Nairobi", tus: "Tusker" };
 const teamIds = Object.keys(teams);
 const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "Goal", on: "On target", off: "Off target", blocked: "Blocked", complete: "Complete", incomplete: "Incomplete", kept: "Held", parried: "Parried", yellow: "Yellow", red: "Red", tackle: "Tackle", interception: "Interception", foul: "Foul", corner: "Corner", offside: "Offside", turnover: "Turnover", won: "Won", lost: "Lost", recovered: "Recovered", deflected: "Deflected", committed: "Committed", wonFoul: "Won foul", awarded: "Awarded", dispossessed: "Dispossessed", miscontrol: "Miscontrol" };
-const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol"] };
+labels.intercepted = "Pass intercepted";
+const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted"] };
 const storageKey = isBandari ? "touchline-bandari-gor-v1" : "touchline-nairobi-tusker-2026-v1";
 const el = (id) => document.getElementById(id);
 const form = el("tag-form");
 const fields = form.elements;
 let storageWorking = true;
-let events = restore();
 let dismissed = new Set();
 try { dismissed = new Set(JSON.parse(localStorage.getItem(storageKey + "-dismissed") || "[]")); } catch {}
+let events = restore();
+let reviewView = "pending";
+let selectedEvidence;
+let frameEvidenceId;
+const reviewLabels = { pending:"Pending", confirmed:"Confirmed", rejected:"Rejected", inconclusive:"Inconclusive" };
 let proposalId = null;
 let activeId = events.find((event) => event.type === "shot" && event.outcome === "goal")?.id ?? events.find((event) => event.type === "shot")?.id;
 let selectedMapTeam = "all";
@@ -30,7 +35,16 @@ let localStudioVideo;
 function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (Array.isArray(saved)) return saved;
+    if (!isBandari) return Array.isArray(saved) ? saved : structuredClone(fixture.events);
+    const prior = Array.isArray(saved) ? saved : [];
+    const imported = new Set(JSON.parse(localStorage.getItem(storageKey + "-imported") || "[]"));
+    const additions = fixture.events.filter((event) => !imported.has(event.id) && !dismissed.has(event.id) && !prior.some((item) => item.id === event.id));
+    const merged = [...prior, ...structuredClone(additions)];
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(merged));
+      localStorage.setItem(storageKey + "-imported", JSON.stringify([...imported, ...fixture.events.map((event) => event.id)]));
+    } catch { storageWorking = false; }
+    return merged;
   } catch {
     storageWorking = false;
   }
@@ -64,7 +78,7 @@ function evidenceClock(time) {
   return clock(Math.floor(ticks / 100)) + "." + String(ticks % 100).padStart(2, "0");
 }
 function clipUrl(second) {
-  return "https://www.youtube.com/watch?v=" + fixture.video + "&t=" + second + "s";
+  return "https://www.youtube.com/watch?v=" + fixture.video + "&t=" + Math.floor(second) + "s";
 }
 function playerName(event) { return event.player || teams[event.team] + " · unidentified"; }
 function order(event) {
@@ -149,7 +163,7 @@ function renderDraftPitch() {
   el("tag-map").replaceChildren(field);
 }
 function videoFrame(seconds, title, play, length) {
-  const params = new URLSearchParams({ start:String(seconds), autoplay:play ? "1" : "0", rel:"0" });
+  const params = new URLSearchParams({ start:String(Math.floor(seconds)), autoplay:play ? "1" : "0", rel:"0" });
   if (length) params.set("end", String(Math.min(fixture.duration, seconds + length)));
   return h("iframe", {class:"embed", src:"https://www.youtube-nocookie.com/embed/" + fixture.video + "?" + params, title,
     allow:"accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen", allowfullscreen:"", referrerpolicy:"strict-origin-when-cross-origin"});
@@ -181,6 +195,7 @@ function playerStatus(message, ready = false) {
   studioPlayerReady = ready;
   el("capture-time").disabled = !ready;
   el("player-status").textContent = message;
+  el("show-evidence-frames").hidden = !(ready && localStudioVideo && selectedEvidence?.sourceWindow);
 }
 
 function loadStudioVideo(seconds) {
@@ -252,6 +267,8 @@ function useLocalStudioVideo(file) {
   if (oldUrl) {
     localStudioVideo.pause();
     URL.revokeObjectURL(oldUrl);
+    frameEvidenceId = undefined;
+    renderEvidence();
   }
   studioPlayer?.destroy();
   studioPlayer = undefined;
@@ -334,7 +351,9 @@ function renderPlayers() {
 function renderSummary() {
   const shots = events.filter((event) => event.type === "shot");
   const pairs = (items) => teamIds.map((team) => items.filter((e) => e.team === team).length).join(" : ");
-  el("metrics").replaceChildren(...[["Tagged shots", pairs(shots)], ["Shots on target", pairs(shots.filter((e) => ["on","goal"].includes(e.outcome)))], ["Tagged events",events.length]].map(([title,value]) => h("div",{class:"metric"},h("span",{},title),h("strong",{},String(value)))));
+  const metrics = [["Tagged shots", pairs(shots)], ["Shots on target", pairs(shots.filter((e) => ["on","goal"].includes(e.outcome)))], ["Tagged events",events.length]];
+  if (isBandari) metrics.push(["Tagged turnovers",pairs(events.filter((event) => event.type === "turnover"))]);
+  el("metrics").replaceChildren(...metrics.map(([title,value]) => h("div",{class:"metric"},h("span",{},title),h("strong",{},String(value)))));
 }
 
 function syncFields(preferred) {
@@ -377,26 +396,130 @@ function renderLog() {
     }},"Edit"))));
   if (!events.length) el("event-log").append(h("p",{class:"empty"},"No events yet."));
 }
+
+function reviewState(event) {
+  return events.some((saved) => saved.id === event.id) ? "confirmed" :
+    dismissed.has(event.id) ? "rejected" : fixture.reviews?.[event.id]?.status ?? "pending";
+}
+
+function renderEvidence() {
+  const panel = el("review-evidence");
+  const event = selectedEvidence;
+  panel.hidden = !event;
+  if (!event) return;
+  if (frameEvidenceId !== event.id) {
+    el("evidence-frames").replaceChildren();
+    el("frame-status").textContent = "";
+  }
+  el("show-evidence-frames").hidden = !(localStudioVideo && studioPlayerReady && event.sourceWindow);
+  const status = reviewState(event);
+  const reviewed = fixture.reviews?.[event.id];
+  const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
+  el("evidence-title").textContent = labels[event.type] + " · " + teams[event.team] + direction;
+  const badge = el("evidence-status");
+  badge.dataset.status = status;
+  badge.textContent = reviewLabels[status];
+  el("evidence-note").textContent = reviewed?.notes ?? event.reviewHint ?? event.notes ?? "";
+  el("evidence-flags").replaceChildren(...(event.screeningFlags ?? []).map((flag) => h("li", {}, flag)));
+  const moments = [["Clip lead-in", event.clip]];
+  if (event.sourceWindow) {
+    const [start, end] = event.sourceWindow;
+    moments.push(["Evidence starts", start], ["Evidence ends", end]);
+  } else if (Number.isFinite(event.at)) moments.push(["Suggested moment", event.at]);
+  if (reviewed?.observedWindow) moments.push(["Reviewed change", reviewed.observedWindow[0]]);
+  const timeline = el("evidence-timeline");
+  const cues = moments.sort((a,b) => a[1] - b[1]).map(([label, time]) => ({label, time, clock:evidenceClock(time)}));
+  if (window.renderTouchlineTimeline) window.renderTouchlineTimeline(timeline, cues, loadStudioVideo);
+  else timeline.replaceChildren(...cues.map(({label, time, clock}) => h("button",{type:"button", class:"evidence-cue", onclick:() => loadStudioVideo(time)}, label + " · " + clock)));
+}
+
+async function showEvidenceFrames() {
+  const event = selectedEvidence;
+  if (!studioPlayerReady || !localStudioVideo || !event?.sourceWindow) return;
+  const player = localStudioVideo;
+  const button = el("show-evidence-frames");
+  const frameStatus = el("frame-status");
+  const video = document.createElement("video");
+  const current = () => selectedEvidence === event && localStudioVideo === player;
+  button.disabled = true;
+  frameStatus.textContent = "Reading frames from the local broadcast…";
+  try {
+    const [start,end] = fixture.reviews?.[event.id]?.observedWindow ?? event.sourceWindow;
+    const times = [...new Set([Math.max(0, start - 0.4), start, end])];
+    const frames = [];
+    const waitFor = (name, action) => new Promise((resolve, reject) => {
+      const cleanup = () => {
+        window.clearTimeout(timeout);
+        video.removeEventListener(name, success);
+        video.removeEventListener("error", fail);
+      };
+      const success = () => { cleanup(); resolve(); };
+      const fail = () => { cleanup(); reject(); };
+      const timeout = window.setTimeout(fail, 5000);
+      video.addEventListener(name, success);
+      video.addEventListener("error", fail);
+      action();
+    });
+    await waitFor("loadeddata", () => { video.src = player.src; });
+    for (const time of times) {
+      if (!current()) return;
+      if (Math.abs(video.currentTime - time) > .001) await waitFor("seeked", () => { video.currentTime = time; });
+      const canvas = h("canvas", {width:"320", height:"180", "aria-hidden":"true"});
+      canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
+      frames.push(h("button", {type:"button", onclick:() => loadStudioVideo(time), "aria-label":"Seek to " + evidenceClock(time)},
+        canvas, h("span",{},evidenceClock(time))));
+    }
+    if (current()) {
+      el("evidence-frames").replaceChildren(...frames);
+      frameEvidenceId = event.id;
+      frameStatus.textContent = "";
+    }
+  } catch {
+    if (current()) frameStatus.textContent = "Could not read the frames. The timestamps still seek in the player.";
+  } finally {
+    video.removeAttribute("src");
+    video.load();
+    button.disabled = false;
+  }
+}
+
 function renderReview() {
   if (!fixture.suggestions) return;
   el("review").hidden = false;
   const filter = el("review-filter").value;
-  const pending = fixture.suggestions.filter((event) => !dismissed.has(event.id) && !events.some((saved) => saved.id === event.id));
-  const filtered = pending.filter((event) => filter === "all" || event.type === filter);
-  el("review-count").textContent = pending.length + " pending · reviewed tags only in player totals";
+  const counts = Object.fromEntries(Object.keys(reviewLabels).map((key) => [key, 0]));
+  for (const event of fixture.suggestions) counts[reviewState(event)]++;
+  el("review-tabs").replaceChildren(...Object.entries(reviewLabels).map(([key, label]) => h("button", {
+    type:"button", "aria-pressed":String(key === reviewView), onclick:() => {
+      reviewView = key;
+      renderReview();
+      el("review-tabs").querySelector('[aria-pressed="true"]').focus();
+    }
+  }, label, h("span", {}, String(counts[key])))));
+  const filtered = fixture.suggestions.filter((event) => reviewState(event) === reviewView && (filter === "all" || event.type === filter));
+  if (reviewView === "pending") filtered.sort((a,b) => Number(Boolean(a.screeningFlags?.length)) - Number(Boolean(b.screeningFlags?.length)) || a.clip - b.clip);
+  el("review-count").textContent = "Model candidates and footage reviews";
   el("review-list").replaceChildren(...filtered.map((event) => {
     const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
     const detail = h("div",{},labels[event.type] + " · " + teams[event.team] + direction);
     if (event.sourceWindow) {
       detail.append(h("small",{},event.sourceWindow.map(evidenceClock).join("–") + " in video · " + event.evidence));
     }
-    if (event.reviewHint || event.notes) detail.append(h("small",{},event.reviewHint || event.notes));
+    const note = fixture.reviews?.[event.id]?.notes ?? event.reviewHint ?? event.notes;
+    if (note) detail.append(h("small",{},note));
+    const pending = reviewView === "pending";
     return h("div",{class:"event-row"}, h("span",{class:"minute"},clock(event.clip)), detail,
       h("button",{class:"secondary",type:"button",onclick:() => {
-      prepareForm(event,true); loadStudioVideo(event.clip); el("form-title").scrollIntoView({block:"nearest"});
-      }},"Review"));
+        selectedEvidence = event;
+        if (pending) prepareForm(event,true);
+        else if (proposalId) prepareForm();
+        renderEvidence();
+        loadStudioVideo(event.clip);
+        el("review-evidence").scrollIntoView({block:"nearest"});
+      }},pending ? "Review" : "View clip"));
   }));
-  if (!filtered.length) el("review-list").append(h("p",{class:"empty"},"No pending suggestions in this view."));
+  if (!filtered.length) el("review-list").append(h("p",{class:"empty"},"No clips in this view."));
+  renderEvidence();
 }
 
 function renderFixture() {
@@ -428,7 +551,7 @@ function renderFixture() {
   const metrics = [
     ["Bandari · Gor possession", shares],
     ["Uniform scan · classifiable samples", stats.classified + " / " + stats.total],
-    ["Team-change candidates", stats.turnovers]
+    ["Team-change candidates · higher priority", stats.turnovers + " · " + stats.supportedTurnovers]
   ];
   if (dense) metrics.push(["720p review windows · classifiable samples", dense.classified + " / " + dense.total + " across " + dense.windows + " windows at " + dense.samplingHz + " Hz"]);
   panel.hidden = false;
@@ -461,6 +584,8 @@ form.addEventListener("submit", (submit) => {
     event.sourceWindow = original.sourceWindow;
     event.evidence = original.evidence;
   }
+  if (original?.observedWindow) event.observedWindow = original.observedWindow;
+  if (original?.toTeam && event.team === original.team && event.type === "turnover") event.toTeam = original.toTeam;
   if (event.type === "shot") { event.x = fields.x.valueAsNumber; event.y = fields.y.valueAsNumber; }
   events = [...events.filter((other) => other.id !== event.id), event];
   if (event.type === "shot") { selectedMapTeam = "all"; activeId = event.id; previewPlaying = false; }
@@ -478,6 +603,7 @@ document.querySelector("[data-studio]").addEventListener("click", () => { showSt
 el("capture-time").addEventListener("click", captureStudioTime);
 el("local-video").addEventListener("change", (change) => useLocalStudioVideo(change.target.files[0]));
 el("review-filter").addEventListener("change", renderReview);
+el("show-evidence-frames").addEventListener("click", showEvidenceFrames);
 el("dismiss-proposal").addEventListener("click", () => {
   if (!proposalId) return;
   dismissed.add(proposalId);

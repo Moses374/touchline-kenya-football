@@ -16,9 +16,11 @@ From this folder in PowerShell:
 
     python -m http.server 8280 --bind 127.0.0.1 --directory .\kenya-match-centre\dist
 
-Open http://127.0.0.1:8280/?match=bandari and choose **Tagging studio → Review suggestions**. The queue starts with 16 model-generated turnover candidates and three manual footage references. Use **Review** to seek to the clip lead-in. Select `bandari-analysis/hires/full720.mp4` under **Use the local full broadcast** to review the same file used by the model. The file plays locally in the browser. The existing Nairobi fixture is at http://127.0.0.1:8280/ .
+Open http://127.0.0.1:8280/?match=bandari and choose **Tagging studio → Review suggestions**. The **Confirmed**, **Rejected**, and **Inconclusive** tabs show the 16 adjudicated turnover clips. Three earlier shot and pass references are still pending. Select `bandari-analysis/hires/full720.mp4` under **Use the local full broadcast**, then choose **View clip** and **Show evidence frames**. The browser decodes timestamped frames from the local file. Selecting a frame or a timeline entry seeks to that point. The existing Nairobi fixture is at http://127.0.0.1:8280/ .
 
 Run `python bandari-analysis/build_dataset.py` from this folder after changing the candidate or reference data to regenerate `kenya-match-centre/dist/bandari.js`.
+
+The evidence timeline uses Ant Design X Vue's `ThoughtChain` component. Run `npm ci` and `npm run build` from `kenya-match-centre` after editing `evidence-timeline.mjs`. The compiled bundle is already included for the local preview. The evidence frames follow the timestamped frame extraction pattern in `claude-video`'s Watch tool.
 
 ## State at handoff
 

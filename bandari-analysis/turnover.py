@@ -10,11 +10,46 @@ from_t and to_t is never filled with an invented time.
 Output: hires/turnover_candidates.json (next to the first input's folder).
 """
 import json
+import math
 import os
 import sys
 from collections import Counter
 
 ATTRIBUTED = ("ban", "gor")
+STRONG_BALL_SCORE = 0.15
+MAX_CONTROL_GAP = 1.25
+MAX_BALL_STEP_SPEED = 900  # pixels per second at 1280×720, including camera motion
+
+
+def candidate_flags(candidate, samples):
+    """Flag weak evidence at 5 Hz. Preserve candidates for review, including long plays."""
+    start, end = candidate["window_of_possible_change"]
+    prior = [s for s in samples if start - .41 <= s["t"] <= start]
+    transition = [s for s in samples if start <= s["t"] <= end]
+    following = [s for s in samples if end <= s["t"] <= end + .61]
+    flags = []
+    if end - start > MAX_CONTROL_GAP:
+        flags.append("Long gap in team control")
+    if any(s["state"] == "keeper" for s in transition):
+        flags.append("Goalkeeper between team assignments")
+    if sum("ball" not in s for s in transition) >= 3:
+        flags.append("Ball missing in three or more samples")
+    points = [s for s in [*transition, *following[1:]] if "ball" in s]
+    if any(
+        0 < b["t"] - a["t"] <= .41 and math.dist(a["ball"], b["ball"]) > MAX_BALL_STEP_SPEED * (b["t"] - a["t"])
+        for a, b in zip(points, points[1:])
+    ):
+        flags.append("Abrupt jump in detected ball position")
+    prior_ownership = sum(s["state"] == candidate["from_side"] for s in prior)
+    if prior_ownership < 2:
+        if any(s["state"] == candidate["to_side"] for s in prior):
+            flags.append("Isolated team switch between receiving-team frames")
+        elif candidate["from_tier"] != "controlled":
+            flags.append("One likely frame for the losing team")
+    strong_receptions = [s["t"] for s in following if s["state"] == candidate["to_side"] and s.get("ballScore", 0) >= STRONG_BALL_SCORE]
+    if not any(b - a <= .41 for a, b in zip(strong_receptions, strong_receptions[1:])):
+        flags.append("Receiving team lacks two close strong ball detections")
+    return flags
 
 
 def runs_of_attributed(samples):

@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="./style.css">
 <script defer src="./fixture.js"></script>
 <script defer src="./bandari.js"></script>
+<script defer src="./evidence-timeline.js"></script>
 <script defer src="./app.js"></script>
 </head>
 <body>
@@ -53,7 +54,14 @@
     <div class="studio-grid">
       <section class="panel"><div class="panel-top"><div><h3>Match footage</h3><p>Play or scrub the video, then capture the clip start.</p></div></div><div id="studio-video" class="studio-video"></div><p class="capture-status" id="player-status" role="status"></p>
       <div class="capture-status" id="local-footage" hidden><label>Use the local full broadcast <input type="file" id="local-video" accept="video/mp4,video/webm"></label></div>
-      <div id="review" hidden><div class="panel-top inner-top"><div><h3>Review suggestions</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter suggestions"><option value="all">All types</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div id="review-list" class="event-log"></div></div>
+      <section class="review-evidence" id="review-evidence" aria-labelledby="evidence-title" hidden>
+        <div class="evidence-heading"><h3 id="evidence-title"></h3><span class="review-status" id="evidence-status"></span></div>
+        <p id="evidence-note"></p><ul id="evidence-flags"></ul>
+        <div id="evidence-timeline" aria-label="Video evidence timestamps"></div>
+        <button type="button" class="secondary" id="show-evidence-frames" hidden>Show evidence frames</button>
+        <p id="frame-status" role="status"></p><div class="evidence-frames" id="evidence-frames"></div>
+      </section>
+      <div id="review" hidden><div class="panel-top inner-top"><div><h3>Review suggestions</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter suggestions"><option value="all">All types</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div class="review-tabs" id="review-tabs" aria-label="Review status" role="group"></div><div id="review-list" class="event-log review-list"></div></div>
       <div class="panel-top inner-top"><div><h3>Event log</h3><p id="event-count"></p></div><button class="secondary" id="new-tag">New tag</button></div><div id="event-log" class="event-log"></div></section>
       <form class="panel tag-form" id="tag-form">
         <div class="panel-top"><div><h3 id="form-title">New event</h3><p id="form-status" role="status" aria-live="polite"></p></div></div>

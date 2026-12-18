@@ -13,7 +13,48 @@ window.bandariFixture = {
   "coverage": "Automatic sample",
   "sourceLabel": "Kenyan Premier League full broadcast",
   "reference": "https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
-  "events": [],
+  "events": [
+    {
+      "id": "auto-turnover-720p-d2-4981200-4981400",
+      "type": "turnover",
+      "team": "ban",
+      "toTeam": "gor",
+      "minute": "48",
+      "clip": 4977,
+      "sourceWindow": [
+        4981.2,
+        4981.4
+      ],
+      "observedWindow": [
+        4980.8,
+        4981.4
+      ],
+      "outcome": "intercepted",
+      "notes": "Gor Mahia No. 19 takes Bandari's lofted ball under pressure and carries away from two blue shirts.",
+      "source": "reviewed suggestion",
+      "evidence": "Manual 720p footage review"
+    },
+    {
+      "id": "auto-turnover-720p-pb-5391600-5393600",
+      "type": "turnover",
+      "team": "ban",
+      "toTeam": "gor",
+      "minute": "55",
+      "clip": 5388,
+      "sourceWindow": [
+        5391.6,
+        5393.6
+      ],
+      "observedWindow": [
+        5393.9,
+        5394.5
+      ],
+      "outcome": "intercepted",
+      "notes": "Bandari sends the ball upfield from the back. A white shirt near halfway gathers it and plays on for Gor Mahia. The model marked the recovery slightly early.",
+      "source": "reviewed suggestion",
+      "evidence": "Manual 720p footage review"
+    }
+  ],
   "suggestions": [
     {
       "id": "auto-turnover-720p-pa-1375600-1379400",
@@ -27,6 +68,13 @@ window.bandariFixture = {
         1379.4
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Long gap in team control",
+        "Goalkeeper between team assignments",
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -72,6 +120,9 @@ window.bandariFixture = {
         4979.0
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "One likely frame for the losing team"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -87,6 +138,10 @@ window.bandariFixture = {
         4980.4
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Isolated team switch between receiving-team frames",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -102,6 +157,7 @@ window.bandariFixture = {
         4981.4
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -117,6 +173,10 @@ window.bandariFixture = {
         4985.0
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Ball missing in three or more samples",
+        "Isolated team switch between receiving-team frames"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -147,6 +207,10 @@ window.bandariFixture = {
         5353.8
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Isolated team switch between receiving-team frames"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -162,6 +226,10 @@ window.bandariFixture = {
         5354.6
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Isolated team switch between receiving-team frames"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -177,6 +245,12 @@ window.bandariFixture = {
         5359.4
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -192,6 +266,10 @@ window.bandariFixture = {
         5362.6
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -207,6 +285,10 @@ window.bandariFixture = {
         5366.0
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -222,6 +304,10 @@ window.bandariFixture = {
         5367.8
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -237,6 +323,9 @@ window.bandariFixture = {
         5369.2
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Isolated team switch between receiving-team frames"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -252,6 +341,11 @@ window.bandariFixture = {
         5370.8
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -267,6 +361,9 @@ window.bandariFixture = {
         5373.4
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "One likely frame for the losing team"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -282,6 +379,11 @@ window.bandariFixture = {
         5384.2
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Ball missing in three or more samples",
+        "Isolated team switch between receiving-team frames",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     },
@@ -297,10 +399,92 @@ window.bandariFixture = {
         5393.6
       ],
       "evidence": "720p team-control model",
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ],
       "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
       "reviewStatus": "pending"
     }
   ],
+  "reviews": {
+    "auto-turnover-720p-d2-4977800-4979000": {
+      "status": "rejected",
+      "notes": "The white challenger gets near the ball, but Bandari collects it back in the centre circle. No settled Gor possession before the recovery."
+    },
+    "auto-turnover-720p-d2-4979400-4980400": {
+      "status": "rejected",
+      "notes": "Bandari lofts the ball from the centre circle. The white assignment is on the ball in flight, with no Gor control at that point."
+    },
+    "auto-turnover-720p-d2-4981200-4981400": {
+      "status": "confirmed",
+      "outcome": "intercepted",
+      "observedWindow": [
+        4980.8,
+        4981.4
+      ],
+      "notes": "Gor Mahia No. 19 takes Bandari's lofted ball under pressure and carries away from two blue shirts."
+    },
+    "auto-turnover-720p-d2-4984200-4985000": {
+      "status": "rejected",
+      "notes": "The same Gor attacker continues his dribble. The nearby Bandari defender never establishes control."
+    },
+    "auto-turnover-720p-pa-1375600-1379400": {
+      "status": "rejected",
+      "notes": "The ball is stationary beside the goalkeeper before the restart. The later marking at midfield follows a player's feet while the ball remains by the keeper."
+    },
+    "auto-turnover-720p-pb-5353400-5353800": {
+      "status": "rejected",
+      "notes": "A short midfield challenge sends the ball to another blue shirt. The white challenger does not bring the ball under control."
+    },
+    "auto-turnover-720p-pb-5354400-5354600": {
+      "status": "rejected",
+      "notes": "The blue midfielder keeps dribbling. One frame jumps to the white player's boot across the halfway line."
+    },
+    "auto-turnover-720p-pb-5357600-5359400": {
+      "status": "inconclusive",
+      "notes": "The ball is hard to separate from the far touchline and the players' feet. The wide view does not resolve who controlled it on either side of the gap."
+    },
+    "auto-turnover-720p-pb-5362000-5362600": {
+      "status": "rejected",
+      "notes": "A blue defender reaches the delivery in traffic and the ball goes back into the air. There is no sustained Bandari control at the flagged moment."
+    },
+    "auto-turnover-720p-pb-5365200-5366000": {
+      "status": "rejected",
+      "notes": "A blue player sends a dropping ball back into a crowd at the edge of the box. A first-time clearance in the scramble does not establish prior Bandari control."
+    },
+    "auto-turnover-720p-pb-5367200-5367800": {
+      "status": "rejected",
+      "notes": "The blue attacker is working the ball through a crowd. A white defender is close to the ball at the first timestamp, but does not take control."
+    },
+    "auto-turnover-720p-pb-5369000-5369200": {
+      "status": "rejected",
+      "notes": "The same blue attacker has the ball before and after the single white assignment."
+    },
+    "auto-turnover-720p-pb-5370400-5370800": {
+      "status": "rejected",
+      "notes": "The ball is contested around the blue attacker. One detection jumps across the frame to the goal area, and the clip does not show a separate Gor possession."
+    },
+    "auto-turnover-720p-pb-5372400-5373400": {
+      "status": "inconclusive",
+      "notes": "Gor Mahia reaches the rolling ball near the touchline. The view does not establish whether the pursuing Bandari player controlled it before the pickup."
+    },
+    "auto-turnover-720p-pb-5383400-5384200": {
+      "status": "rejected",
+      "notes": "The players contest the ball by the line and it rolls across the back. There is no controlled Gor touch followed by a Bandari reception at the flagged times."
+    },
+    "auto-turnover-720p-pb-5391600-5393600": {
+      "status": "confirmed",
+      "outcome": "intercepted",
+      "observedWindow": [
+        5393.9,
+        5394.5
+      ],
+      "notes": "Bandari sends the ball upfield from the back. A white shirt near halfway gathers it and plays on for Gor Mahia. The model marked the recovery slightly early."
+    }
+  },
   "automatic": {
     "possession": null,
     "classifiedShare": 0.005,
@@ -308,6 +492,7 @@ window.bandariFixture = {
     "classified": 6,
     "total": 1180,
     "turnovers": 16,
+    "supportedTurnovers": 1,
     "states": {
       "unknown": 1174,
       "ban": 4,
