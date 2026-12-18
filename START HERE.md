@@ -16,7 +16,9 @@ From this folder in PowerShell:
 
     python -m http.server 8280 --bind 127.0.0.1 --directory .\kenya-match-centre\dist
 
-Open http://127.0.0.1:8280/?match=bandari . The existing Nairobi fixture is at http://127.0.0.1:8280/ . The Bandari dataset was generated from the partial copy so the page can load. An unavailable metric or an empty review queue is expected until analysis produces matched evidence.
+Open http://127.0.0.1:8280/?match=bandari and choose **Tagging studio → Review suggestions**. The queue starts with 16 model-generated turnover candidates and three manual footage references. Use **Review** to seek to the clip lead-in. Select `bandari-analysis/hires/full720.mp4` under **Use the local full broadcast** to review the same file used by the model. The file plays locally in the browser. The existing Nairobi fixture is at http://127.0.0.1:8280/ .
+
+Run `python bandari-analysis/build_dataset.py` from this folder after changing the candidate or reference data to regenerate `kenya-match-centre/dist/bandari.js`.
 
 ## State at handoff
 

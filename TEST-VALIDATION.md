@@ -49,3 +49,11 @@ Per sample: ball picked from the ball model (score >= 0.15, or a weak >= 0.08 ca
 | pa 1350-1400 s | 250 | 31 | 1 |
 | pb 5350-5400 s | 250 | 51 | 11 |
 Attribution is 12-20% of samples in these windows (rest: no usable ball, loose ball, unknown kit, keeper). These candidates have NOT been checked against video; many may be camera cuts, replays or sparse-sample artefacts. They are review-queue inputs, not turnovers. The first run of pa/pb by a subagent was cut off and was re-run in full.
+
+## Bandari review queue and reference clips
+
+- The three 5 Hz windows attributed 103 of 625 samples to a team. The separate uniform scan attributed 6 of 1,180 samples. Touchline displays both counts and withholds match possession.
+- The 16 turnover candidates retain their before/after source times and the direction of the proposed change. Several windows contain unclassified frames. The queue requires an outcome before a turnover can be saved. This pass leaves all 16 pending and has no adjudicated turnover precision or timing error.
+- The manual reference file `bandari-analysis/hires/review_reference.json` records two visible Bandari passes around 3719.5 and 3722 s and Gor Mahia's second goal around 4986.4–4987.8 s. The score graphic updates to 0–2 around 4995 s. The current automatic pass and shot heuristics produced zero suggestions, so all three reference events were missed. These three chosen examples are a smoke test and have no matched predictions for timing-error measurement.
+- The old `goal1` window label refers to a scan name. The footage around 3728–3738 s shows a Bandari delivery, a collision and the Gor Mahia goalkeeper wearing orange, with the score still 0–0. Earlier frames show the Bandari goalkeeper also wearing orange. Treat the `keeper` control state as team-neutral until goalkeeper identity is resolved independently of shirt colour.
+- Verified in Edge with the local 720p file. Opening a suggestion sought to the clip lead-in. Capturing the current video time, requiring a turnover outcome, persisting acceptance and rejection, and adding a reviewed shot to the map worked. The Nairobi tagging studio still loaded with its original fixture.

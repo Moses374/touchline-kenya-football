@@ -10,6 +10,8 @@ site = root.parent / "kenya-match-centre" / "dist"
 FRAMES = [("half1","half1"),("half2","half2"),("passingA","passingA"),("passingB","passingB"),("goal1","goal1"),("goal2b","goal2")]
 TEAM = ["ban","gor"]
 FULL_KEYS = {"half1","half2"}
+TURNOVER_FILE = root / "hires" / "turnover_candidates.json"
+REFERENCE_FILE = root / "hires" / "review_reference.json"
 
 def read(name):
     path=root/(name+".jsonl")
@@ -57,8 +59,39 @@ def timeline(player, ball):
     return [view(t,g,objects,balls[t]) for t,g,objects in read(player) if t in balls]
 
 def match_minute(t):
-    seconds=t-(1022 if t<4200 else 2140)
-    return str(max(1,math.ceil(seconds/60))) if seconds<=5400 else "90+"+str(math.ceil(seconds/60)-90)
+    first_half = t < 4200
+    minute = max(1, math.ceil((t - (1022 if first_half else 2140)) / 60))
+    limit = 45 if first_half else 90
+    return str(minute) if minute <= limit else f"{limit}+{minute - limit}"
+
+
+def turnover_suggestions():
+    if not TURNOVER_FILE.is_file():
+        return [], None
+    windows = json.loads(TURNOVER_FILE.read_text(encoding="utf-8"))["windows"]
+    events = []
+    coverage = {"classified": 0, "total": 0, "samplingHz": 5, "windows": len(windows)}
+    for name, window in windows.items():
+        coverage["classified"] += window["summary"]["attributed"]
+        coverage["total"] += window["summary"]["samples"]
+        for candidate in window["candidates"]:
+            start, end = candidate["window_of_possible_change"]
+            events.append({
+                "id": f"auto-turnover-720p-{name}-{round(start * 1000)}-{round(end * 1000)}",
+                "type": "turnover", "team": candidate["from_side"], "toTeam": candidate["to_side"],
+                "minute": match_minute(end), "clip": max(0, math.floor(start) - 3),
+                "sourceWindow": [start, end], "evidence": "720p team-control model",
+                "reviewHint": "Check for a live-ball loss. The 5 Hz scan can skip loose or unattributed frames between team assignments.",
+                "reviewStatus": "pending"
+            })
+    return events, coverage
+
+
+def reference_suggestions():
+    if not REFERENCE_FILE.is_file():
+        return []
+    events = json.loads(REFERENCE_FILE.read_text(encoding="utf-8"))["events"]
+    return [event | {"evidence": "Manual footage reference", "reviewStatus": "pending"} for event in events]
 
 def emit(events, kind, team_id, moment, outcome, notes, evidence, lead):
     events.append({
@@ -138,7 +171,11 @@ def build():
     reliable = classified>=300 and classified>=.25*max(len(full),1)
     if not reliable:
         possession=None
-    events=compact(proposed)
+    turnovers, dense_coverage = turnover_suggestions()
+    if dense_coverage is not None:
+        # Use the 720p team-control windows in preference to the sparse turnover heuristic.
+        proposed = [event for event in proposed if event["type"] != "turnover"]
+    events = sorted([*compact(proposed), *turnovers, *reference_suggestions()], key=lambda event: event["clip"])
     meta={
         "teams":{"ban":"Bandari FC","gor":"Gor Mahia"},"shortTeams":{"ban":"Bandari","gor":"Gor"},
         "name":"Bandari FC 0–2 Gor Mahia · 24 November 2019","video":"nX0OPcMymaA","duration":7848,
@@ -149,6 +186,8 @@ def build():
           "turnovers":sum(e["type"]=="turnover" for e in events),"states":dict(counts),"coverageByWindow":coverage,
           "method":"Team control among classifiable samples only. Both halves sampled every four seconds, with denser windows for event suggestions. Stoppages and camera cuts can still affect the estimate."},
     }
+    if dense_coverage is not None:
+        meta["automatic"]["denseControl"] = dense_coverage
     if len(full)<1000:
         meta["automatic"]["method"]="Partial scan across the broadcast. Team control among classifiable samples only. Stoppages and camera cuts can affect the estimate."
     return meta

@@ -52,6 +52,7 @@
     <div class="section-title"><div><h2>Tagging studio</h2><p>Log a match moment against the source video. Changes are saved in this browser.</p></div><button id="export" class="secondary">Export events (JSON)</button></div>
     <div class="studio-grid">
       <section class="panel"><div class="panel-top"><div><h3>Match footage</h3><p>Play or scrub the video, then capture the clip start.</p></div></div><div id="studio-video" class="studio-video"></div><p class="capture-status" id="player-status" role="status"></p>
+      <div class="capture-status" id="local-footage" hidden><label>Use the local full broadcast <input type="file" id="local-video" accept="video/mp4,video/webm"></label></div>
       <div id="review" hidden><div class="panel-top inner-top"><div><h3>Review suggestions</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter suggestions"><option value="all">All types</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div id="review-list" class="event-log"></div></div>
       <div class="panel-top inner-top"><div><h3>Event log</h3><p id="event-count"></p></div><button class="secondary" id="new-tag">New tag</button></div><div id="event-log" class="event-log"></div></section>
       <form class="panel tag-form" id="tag-form">

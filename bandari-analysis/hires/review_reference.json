@@ -1,0 +1,34 @@
+{
+  "events": [
+    {
+      "id": "reference-pass-371950",
+      "team": "ban",
+      "type": "pass",
+      "outcome": "complete",
+      "minute": "45",
+      "clip": 3716,
+      "sourceWindow": [3719.5, 3721.4],
+      "reviewHint": "Bandari sends the ball diagonally infield from the near touchline. A blue shirt collects it beyond the white presser."
+    },
+    {
+      "id": "reference-pass-372200",
+      "team": "ban",
+      "type": "pass",
+      "outcome": "complete",
+      "minute": "45+1",
+      "clip": 3719,
+      "sourceWindow": [3722, 3723.5],
+      "reviewHint": "Bandari plays the ball from the middle out to a blue shirt on the near right wing. The broadcast clock rolls over to added time."
+    },
+    {
+      "id": "reference-shot-498650",
+      "team": "gor",
+      "type": "shot",
+      "outcome": "goal",
+      "minute": "48",
+      "clip": 4982,
+      "sourceWindow": [4986.4, 4987.8],
+      "reviewHint": "Gor Mahia shoots at the right-hand goal. The broadcast goes from 0–1 to 0–2 at about 1:23:15. Verify the shot location on the pitch before saving."
+    }
+  ]
+}
