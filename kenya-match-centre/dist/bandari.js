@@ -235,6 +235,383 @@ window.bandariFixture = {
       "clip": 5706,
       "source": "manual",
       "evidence": "Manual 720p holdout review"
+    },
+    {
+      "id": "report-miheso-first-half-shot",
+      "team": "gor",
+      "type": "shot",
+      "outcome": "on",
+      "player": "Clifton Miheso",
+      "observedWindow": [
+        2341.3,
+        2343
+      ],
+      "identityWindow": [
+        2345,
+        2347
+      ],
+      "notes": "Miheso's near-post attempt is saved by Michael Wanyika.",
+      "sourceUrl": "https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
+      "minute": "22",
+      "clip": 2338,
+      "source": "manual"
+    },
+    {
+      "id": "report-wanyika-first-half-save",
+      "team": "ban",
+      "type": "save",
+      "outcome": "parried",
+      "player": "Michael Wanyika",
+      "observedWindow": [
+        2341.6,
+        2343.3
+      ],
+      "identityWindow": [
+        2359,
+        2364
+      ],
+      "notes": "Wanyika diverts Miheso's attempt for a corner. The reverse angle shows the save.",
+      "sourceUrl": "https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
+      "minute": "22",
+      "clip": 2338,
+      "source": "manual"
+    },
+    {
+      "id": "review-ochieng-first-half-foul",
+      "team": "gor",
+      "type": "foul",
+      "outcome": "committed",
+      "player": "Geoffrey Ochieng",
+      "observedWindow": [
+        3054.5,
+        3059
+      ],
+      "identityWindow": [
+        3073.5,
+        3078
+      ],
+      "notes": "Play stops for Ochieng's challenge. The broadcast names him and shows his running foul count during the stoppage.",
+      "minute": "34",
+      "clip": 3051,
+      "source": "manual"
+    },
+    {
+      "id": "report-wadri-first-half-shot",
+      "team": "ban",
+      "type": "shot",
+      "outcome": "on",
+      "player": "William Wadri",
+      "keyPass": "Yema Mwana",
+      "observedWindow": [
+        3126.5,
+        3128
+      ],
+      "identityWindow": [
+        3136,
+        3150
+      ],
+      "notes": "Wadri gets on the end of Yema Mwana's delivery. Oluoch saves from close range.",
+      "sourceUrl": "https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
+      "minute": "36",
+      "clip": 3123,
+      "source": "manual"
+    },
+    {
+      "id": "report-oluoch-first-half-save",
+      "team": "gor",
+      "type": "save",
+      "outcome": "parried",
+      "player": "Boniface Oluoch",
+      "observedWindow": [
+        3126.5,
+        3128.2
+      ],
+      "identityWindow": [
+        3136,
+        3150
+      ],
+      "notes": "Oluoch stops Wadri from close range following a delivery into the area.",
+      "sourceUrl": "https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
+      "minute": "36",
+      "clip": 3123,
+      "source": "manual"
+    },
+    {
+      "id": "report-onyango-goal-45",
+      "team": "gor",
+      "type": "shot",
+      "outcome": "goal",
+      "player": "Samuel Onyango",
+      "assist": "Gnamien Yikpe",
+      "observedWindow": [
+        3764.6,
+        3766.3
+      ],
+      "identityWindow": [
+        3770.3,
+        3771.3
+      ],
+      "notes": "Yikpe sets up Samuel Onyango, whose shot beats Wanyika in first-half stoppage time.",
+      "sourceUrl": "https://peopledaily.digital/news/gor-mahia-put-aside-their-financial-woes-to-blank/amp",
+      "minute": "45+1",
+      "clip": 3761,
+      "source": "manual"
+    },
+    {
+      "id": "review-miheso-free-kick-56",
+      "team": "gor",
+      "type": "shot",
+      "outcome": "woodwork",
+      "player": "Clifton Miheso",
+      "observedWindow": [
+        5494.2,
+        5495.5
+      ],
+      "identityWindow": [
+        5558.7,
+        5567
+      ],
+      "notes": "Miheso's direct free kick strikes the crossbar and rebounds into play. The two replay angles show the ball clearing the keeper's glove.",
+      "minute": "56",
+      "clip": 5491,
+      "source": "manual"
+    },
+    {
+      "id": "review-abdallah-pass-62",
+      "team": "ban",
+      "type": "pass",
+      "outcome": "complete",
+      "player": "Abdallah Hassan",
+      "receiver": "William Wadri",
+      "createdShot": "manual-holdout-example-4",
+      "observedWindow": [
+        5839,
+        5841.5
+      ],
+      "identityWindow": [
+        5871.7,
+        5873.8
+      ],
+      "notes": "The replay shows blue No. 29 lofting the ball directly into Wadri's path for his shot.",
+      "minute": "62",
+      "clip": 5836,
+      "source": "manual"
+    },
+    {
+      "id": "review-oluoch-save-62",
+      "team": "gor",
+      "type": "save",
+      "outcome": "parried",
+      "player": "Boniface Oluoch",
+      "observedWindow": [
+        5841.5,
+        5842.7
+      ],
+      "identityWindow": [
+        5874,
+        5875.4
+      ],
+      "notes": "Oluoch parries Wadri's close-range attempt. The second angle shows the save.",
+      "minute": "62",
+      "clip": 5838,
+      "source": "manual"
+    },
+    {
+      "id": "review-bandari-substitution-63",
+      "team": "ban",
+      "type": "substitution",
+      "outcome": "replaced",
+      "player": "Darius Msagha",
+      "outgoing": "Fred Nkata",
+      "observedWindow": [
+        5882,
+        5884
+      ],
+      "identityWindow": [
+        5882,
+        5886
+      ],
+      "notes": "The substitution board shows Bandari No. 11 replacing No. 3.",
+      "minute": "63",
+      "clip": 5879,
+      "source": "manual"
+    },
+    {
+      "id": "review-gor-substitution-65",
+      "team": "gor",
+      "type": "substitution",
+      "outcome": "replaced",
+      "player": "Boniface Omondi",
+      "outgoing": "Francis Afriyie",
+      "observedWindow": [
+        5986,
+        5988
+      ],
+      "identityWindow": [
+        5986,
+        5992
+      ],
+      "notes": "The substitution board shows Gor Mahia No. 11 replacing No. 19.",
+      "minute": "65",
+      "clip": 5983,
+      "source": "manual"
+    },
+    {
+      "id": "review-kenga-free-kick-won",
+      "team": "ban",
+      "type": "foul",
+      "outcome": "wonFoul",
+      "player": "Shaban Kenga",
+      "observedWindow": [
+        5998.5,
+        6000
+      ],
+      "identityWindow": [
+        6010.6,
+        6013
+      ],
+      "notes": "Ondiek brings down Kenga (blue No. 7) outside the box. Bandari restart with a wide free kick.",
+      "minute": "65",
+      "clip": 5995,
+      "source": "manual"
+    },
+    {
+      "id": "review-ondiek-free-kick-conceded",
+      "team": "gor",
+      "type": "foul",
+      "outcome": "committed",
+      "player": "Bernard Ondiek",
+      "observedWindow": [
+        5998.5,
+        6000
+      ],
+      "identityWindow": [
+        6010.6,
+        6013
+      ],
+      "notes": "The replay shows Ondiek (white No. 18) fouling Kenga before Bandari's wide free kick.",
+      "minute": "65",
+      "clip": 5995,
+      "source": "manual"
+    },
+    {
+      "id": "review-abdallah-penalty-won",
+      "team": "ban",
+      "type": "foul",
+      "outcome": "wonFoul",
+      "player": "Abdallah Hassan",
+      "penalty": true,
+      "observedWindow": [
+        6037,
+        6040
+      ],
+      "identityWindow": [
+        6069.4,
+        6072
+      ],
+      "notes": "Replay shows blue No. 29 on Abdallah's shorts as he falls after Ondiek's challenge. The earlier foul on blue No. 7 Kenga led to the free kick.",
+      "minute": "65",
+      "clip": 6034,
+      "source": "manual"
+    },
+    {
+      "id": "report-ondiek-penalty-conceded",
+      "team": "gor",
+      "type": "foul",
+      "outcome": "committed",
+      "player": "Bernard Ondiek",
+      "penalty": true,
+      "observedWindow": [
+        6037,
+        6040
+      ],
+      "identityWindow": [
+        6069.4,
+        6072
+      ],
+      "notes": "Replay shows Ondiek (white No. 18) challenge Abdallah. The referee awards a penalty.",
+      "sourceUrl": "https://peopledaily.digital/news/gor-mahia-put-aside-their-financial-woes-to-blank/amp",
+      "minute": "65",
+      "clip": 6034,
+      "source": "manual"
+    },
+    {
+      "id": "review-wadri-penalty",
+      "team": "ban",
+      "type": "shot",
+      "outcome": "on",
+      "player": "William Wadri",
+      "penalty": true,
+      "observedWindow": [
+        6095.7,
+        6096.5
+      ],
+      "identityWindow": [
+        6121.5,
+        6123.5
+      ],
+      "notes": "Wadri's penalty is parried by Oluoch.",
+      "minute": "66",
+      "clip": 6092,
+      "source": "manual"
+    },
+    {
+      "id": "review-oluoch-penalty-save",
+      "team": "gor",
+      "type": "save",
+      "outcome": "parried",
+      "player": "Boniface Oluoch",
+      "penalty": true,
+      "observedWindow": [
+        6096,
+        6096.5
+      ],
+      "identityWindow": [
+        6121.5,
+        6123.5
+      ],
+      "notes": "Oluoch dives to parry Wadri's initial penalty.",
+      "minute": "66",
+      "clip": 6093,
+      "source": "manual"
+    },
+    {
+      "id": "review-wadri-penalty-rebound",
+      "team": "ban",
+      "type": "shot",
+      "outcome": "on",
+      "player": "William Wadri",
+      "observedWindow": [
+        6097.4,
+        6098.1
+      ],
+      "identityWindow": [
+        6124,
+        6126.3
+      ],
+      "notes": "Wadri reaches the rebound and shoots again. This is a separate open-play shot.",
+      "minute": "66",
+      "clip": 6094,
+      "source": "manual"
+    },
+    {
+      "id": "review-oluoch-rebound-save",
+      "team": "gor",
+      "type": "save",
+      "outcome": "parried",
+      "player": "Boniface Oluoch",
+      "observedWindow": [
+        6097.7,
+        6098.3
+      ],
+      "identityWindow": [
+        6124,
+        6126.3
+      ],
+      "notes": "Oluoch makes a second save on the open-play rebound.",
+      "minute": "66",
+      "clip": 6094,
+      "source": "manual"
     }
   ],
   "suggestions": [
@@ -898,14 +1275,228 @@ window.bandariFixture = {
   },
   "players": [
     {
-      "team": "gor",
-      "name": "Francis Afriyie",
-      "number": 19
+      "team": "ban",
+      "number": 1,
+      "name": "Michael Wanyika",
+      "position": "Goalkeeper",
+      "appearance": "Starter",
+      "lineupAt": 852
     },
     {
       "team": "ban",
-      "name": "Wadri",
-      "number": 24
+      "number": 2,
+      "name": "Dan Otewa",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 3,
+      "name": "Fred Nkata",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 6,
+      "name": "Cliff Kasuti",
+      "position": "Forward",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 17,
+      "name": "Danson Namasaka",
+      "aliases": [
+        "Danson Chetambe"
+      ],
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 18,
+      "name": "Iddah Sosthenes",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 19,
+      "name": "Felly Mulumba",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 22,
+      "name": "Collins Agade",
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 24,
+      "name": "William Wadri",
+      "aliases": [
+        "Wadri"
+      ],
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 27,
+      "name": "Yema Mwana",
+      "aliases": [
+        "Yema Mwama",
+        "Yema Mwamba"
+      ],
+      "position": "Forward",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 29,
+      "name": "Abdallah Hassan",
+      "aliases": [
+        "Hassan Abdallah"
+      ],
+      "position": "Forward",
+      "appearance": "Starter",
+      "lineupAt": 852
+    },
+    {
+      "team": "ban",
+      "number": 7,
+      "name": "Shaban Kenga",
+      "appearance": "Substitute",
+      "lineupAt": 868
+    },
+    {
+      "team": "ban",
+      "number": 11,
+      "name": "Darius Msagha",
+      "aliases": [
+        "Darius Masgha"
+      ],
+      "appearance": "Substitute",
+      "lineupAt": 868
+    },
+    {
+      "team": "gor",
+      "number": 29,
+      "name": "Boniface Oluoch",
+      "aliases": [
+        "Bonface Oluoch"
+      ],
+      "position": "Goalkeeper",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 2,
+      "name": "Geoffrey Ochieng",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 3,
+      "name": "Samuel Onyango",
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 5,
+      "name": "Tobias Otieno",
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 9,
+      "name": "Gnamien Yikpe",
+      "aliases": [
+        "Yikpe Gnamien"
+      ],
+      "position": "Forward",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 12,
+      "name": "Joash Onyango",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 18,
+      "name": "Bernard Ondiek",
+      "aliases": [
+        "Benard Ondiek"
+      ],
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 19,
+      "name": "Francis Afriyie",
+      "position": "Forward",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 23,
+      "name": "Clifton Miheso",
+      "aliases": [
+        "Cliffton Miheso"
+      ],
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 24,
+      "name": "Lawrence Juma",
+      "position": "Midfielder",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 27,
+      "name": "Charles Momanyi",
+      "position": "Defender",
+      "appearance": "Starter",
+      "lineupAt": 894
+    },
+    {
+      "team": "gor",
+      "number": 11,
+      "name": "Boniface Omondi",
+      "appearance": "Substitute"
     }
   ],
   "automatic": {

@@ -17,6 +17,7 @@ REFERENCE_FILE = root / "hires" / "review_reference.json"
 HOLDOUT_MANUAL = root / "hires" / "holdout_5500_manual.json"
 HOLDOUT_RESULT = root / "hires" / "holdout_5500_result.json"
 HOLDOUT_REVIEWS = root / "hires" / "holdout_5500_reviews.json"
+MATCH_ANNOTATIONS = root / "hires" / "match_annotations.json"
 
 def read(name):
     path=root/(name+".jsonl")
@@ -252,13 +253,19 @@ def build():
     holdout_clips, holdout_reviews = holdout_suggestions(holdout)
     events = sorted([*events, *holdout_clips], key=lambda event: event["clip"])
     reviews.update(holdout_reviews)
+    annotations = json.loads(MATCH_ANNOTATIONS.read_text(encoding="utf-8"))
+    player_events = [
+        event | {"minute": match_minute(event["observedWindow"][0]),
+                 "clip": math.floor(event["observedWindow"][0]) - 3, "source": "manual"}
+        for event in annotations["events"]
+    ]
     meta={
         "teams":{"ban":"Bandari FC","gor":"Gor Mahia"},"shortTeams":{"ban":"Bandari","gor":"Gor"},
         "name":"Bandari FC 0–2 Gor Mahia · 24 November 2019","video":"nX0OPcMymaA","duration":7848,
         "coverage":"Automatic sample","sourceLabel":"Kenyan Premier League full broadcast",
         "reference":"https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
-        "events":[*confirmed,*holdout_tags()],"suggestions":events,"reviews":reviews,
-        "players":[{"team":"gor","name":"Francis Afriyie","number":19}, {"team":"ban","name":"Wadri","number":24}],
+        "events":[*confirmed,*holdout_tags(),*player_events],"suggestions":events,"reviews":reviews,
+        "players":annotations["players"],
         "automatic":{"possession":possession,"classifiedShare":round(classified/max(len(full),1),3),"samplingSeconds":4,"classified":classified,"total":len(full),
           "turnovers":earlier_turnover_count,
           "supportedTurnovers":sum(not e["screeningFlags"] for e in turnovers),

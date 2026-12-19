@@ -8,13 +8,14 @@ const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "
 Object.assign(labels, {intercepted:"Pass intercepted", lostControl:"Control lost", lastLineBlock:"Last-line block",
   woodwork:"Hit woodwork without scoring", secondYellow:"Second yellow", cross:"Cross", throwIn:"Throw-in",
   keeperThrow:"Keeper throw", ownGoal:"Own goal", clearance:"Clearance", block:"Shot block", passBlock:"Pass block",
-  recorded:"Recorded", takeOn:"Take-on", aerial:"Aerial duel"});
+  recorded:"Recorded", takeOn:"Take-on", aerial:"Aerial duel", substitution:"Substitution", replaced:"Player change"});
 const outcomes = {
   shot: ["goal", "on", "off", "blocked", "lastLineBlock", "woodwork"], ownGoal: ["goal"],
   pass: ["complete", "incomplete"], cross: ["complete", "incomplete"], throwIn: ["complete", "incomplete"], keeperThrow: ["complete", "incomplete"],
   save: ["kept", "parried"], card: ["yellow", "secondYellow", "red"],
   tackle: ["won", "lost"], interception: ["recovered", "deflected"], clearance: ["recorded"], block: ["blocked"], passBlock: ["blocked"], takeOn: ["won", "lost"], aerial: ["won", "lost"],
-  foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted", "lostControl"]
+  foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted", "lostControl"],
+  substitution: ["replaced"]
 };
 const onTarget = new Set(["goal", "on", "lastLineBlock"]);
 const deliveryTypes = new Set(["pass", "cross", "throwIn", "keeperThrow"]);
@@ -339,28 +340,42 @@ function captureStudioTime() {
   el("form-status").textContent = "Captured " + fields.clip.value + ".";
 }
 
-function playerKey(team, name) {
+function rawPlayerKey(team, name) {
   return team + "|" + name.trim().toLocaleLowerCase("en");
+}
+const rosterByName = new Map((fixture.players ?? []).flatMap((player) =>
+  [player.name, ...(player.aliases ?? [])].map((name) => [rawPlayerKey(player.team, name), player])));
+
+function playerKey(team, name) {
+  const player = rosterByName.get(rawPlayerKey(team, name));
+  return rawPlayerKey(team, player?.name ?? name);
 }
 
 function tally() {
   const players = new Map();
-  const roster = new Map((fixture.players ?? []).map((player) => [playerKey(player.team, player.name), player]));
+  const eventsById = new Map(events.map((event) => [event.id, event]));
   function get(team, name) {
     const key = playerKey(team, name);
     if (!players.has(key)) players.set(key,{
-      key, team, name, number:roster.get(key)?.number, clips:[],
+      name, ...rosterByName.get(key), key, team, clips:[],
       shots:0, on:0, off:0, blocked:0, woodwork:0, goals:0, ownGoals:0, assists:0, keyPasses:0,
       passes:0, complete:0, crosses:0, crossesComplete:0, receptions:0, takeOns:0, takeOnsWon:0,
       saves:0, yellow:0, secondYellow:0, red:0, tackles:0, tacklesWon:0, interceptions:0, clearances:0, blocks:0, passBlocks:0,
-      fouls:0, foulsWon:0, offsides:0, turnovers:0, recoveries:0, aerials:0, aerialsWon:0
+      fouls:0, foulsWon:0, offsides:0, turnovers:0, recoveries:0, aerials:0, aerialsWon:0,
+      penalties:0, penaltiesScored:0, penaltiesSaved:0, penaltiesWon:0, penaltiesConceded:0
     });
     return players.get(key);
   }
+  for (const player of fixture.players ?? []) get(player.team, player.name);
   for (const event of events) {
     if (event.player) {
       const row = get(event.team, event.player);
-      row.clips.push([event, labels[event.type]]);
+      const shot = eventsById.get(event.createdShot);
+      const createsChance = deliveryTypes.has(event.type) && event.outcome === "complete" && shot?.type === "shot" && shot.team === event.team &&
+        shot.outcome !== "goal" && !shot.keyPass && shot.player && event.receiver &&
+        playerKey(event.team, shot.player) === playerKey(event.team, event.receiver);
+      row.clips.push([event, createsChance ? "Key pass" : event.type === "substitution" ? "Came on" : labels[event.type]]);
+      if (createsChance) row.keyPasses++;
       if (event.type === "shot") {
         row.shots++;
         if (onTarget.has(event.outcome)) row.on++;
@@ -368,6 +383,10 @@ function tally() {
         if (event.outcome === "blocked") row.blocked++;
         if (event.outcome === "woodwork") row.woodwork++;
         if (event.outcome === "goal") row.goals++;
+        if (event.penalty) {
+          row.penalties++;
+          if (event.outcome === "goal") row.penaltiesScored++;
+        }
       } else if (event.type === "ownGoal") row.ownGoals++;
       else if (event.type === "cross") {
         row.crosses++;
@@ -375,7 +394,10 @@ function tally() {
       } else if (event.type === "pass") {
         row.passes++;
         if (event.outcome === "complete") row.complete++;
-      } else if (event.type === "save") row.saves++;
+      } else if (event.type === "save") {
+        row.saves++;
+        if (event.penalty) row.penaltiesSaved++;
+      }
       else if (event.type === "card" && outcomes.card.includes(event.outcome)) row[event.outcome]++;
       else if (event.type === "tackle") {
         row.tackles++;
@@ -390,10 +412,18 @@ function tally() {
       } else if (event.type === "takeOn") {
         row.takeOns++;
         if (event.outcome === "won") row.takeOnsWon++;
-      } else if (event.type === "foul" && event.outcome === "committed") row.fouls++;
-      else if (event.type === "foul" && event.outcome === "wonFoul") row.foulsWon++;
+      } else if (event.type === "foul" && event.outcome === "committed") {
+        row.fouls++;
+        if (event.penalty) row.penaltiesConceded++;
+      } else if (event.type === "foul" && event.outcome === "wonFoul") {
+        row.foulsWon++;
+        if (event.penalty) row.penaltiesWon++;
+      }
       else if (event.type === "offside") row.offsides++;
       else if (event.type === "turnover") row.turnovers++;
+    }
+    if (event.type === "substitution" && event.outgoing) {
+      get(event.team, event.outgoing).clips.push([event, "Went off"]);
     }
     if (event.type === "shot" && event.outcome === "goal" && event.assist) {
       const player = get(event.team,event.assist);
@@ -417,28 +447,44 @@ function tally() {
       player.clips.push([event, labels[event.type] + " received"]);
     }
   }
-  return [...players.values()].sort((a,b) => b.goals-a.goals || b.assists-a.assists || b.shots-a.shots || a.name.localeCompare(b.name));
+  return [...players.values()].sort((a,b) => b.clips.length-a.clips.length || b.goals-a.goals ||
+    teamIds.indexOf(a.team)-teamIds.indexOf(b.team) || (a.number ?? Infinity)-(b.number ?? Infinity) || a.name.localeCompare(b.name));
 }
 function renderPlayers() {
   const rows = tally();
   filters(el("player-filters"), selectedPlayerTeam, (team) => { selectedPlayerTeam = team; renderPlayers(); });
   el("player-names").replaceChildren(...rows.filter((row) => row.team === fields.team.value).map(({name}) => h("option", {value:name})));
   el("opponent-names").replaceChildren(...rows.filter((row) => row.team !== fields.team.value).map(({name}) => h("option", {value:name})));
-  const filtered = rows.filter((row) => selectedPlayerTeam === "all" || row.team === selectedPlayerTeam);
+  const query = el("player-search").value.trim().toLocaleLowerCase("en");
+  const filtered = rows.filter((row) => (selectedPlayerTeam === "all" || row.team === selectedPlayerTeam) &&
+    (!query || String(row.number) === query.replace(/^#/, "") ||
+      [row.name, ...(row.aliases ?? [])].some((name) => name.toLocaleLowerCase("en").includes(query))));
   const active = filtered.find((row) => row.key === selectedPlayerId) ?? filtered[0];
   selectedPlayerId = active?.key;
-  const unknown = events.filter((event) => !event.player && !event.assist && !event.keyPass && !event.receiver && !event.gainedBy && !fixture.reviews?.[event.id]?.gainedBy).length;
-  el("player-coverage").textContent = `Saved clips only · ${events.length - unknown} with an identified player · ${unknown} unassigned`;
+  const tagged = rows.filter((row) => row.clips.length).length;
+  el("player-coverage").textContent = `${rows.length} players · ${tagged} with tagged clips`;
   el("player-rows").replaceChildren(...filtered.map((row) => h("button",{
     type:"button", class:"player-choice", "aria-pressed":String(row === active), onclick:() => {
       selectedPlayerId = row.key;
       renderPlayers();
       el("player-rows").querySelector('[aria-pressed="true"]')?.focus();
     }
-  },h("strong",{},row.name),h("small",{},shortTeams[row.team] + (row.number ? " · No. " + row.number : "")))));
+  },h("strong",{},row.name),h("small",{},[
+    shortTeams[row.team], row.number && "No. " + row.number, row.position,
+    row.clips.length ? row.clips.length + (row.clips.length === 1 ? " clip" : " clips") : ""
+  ].filter(Boolean).join(" · ")))));
   const profile = el("player-profile");
   if (!active) {
-    profile.replaceChildren(h("p",{class:"empty"},"No saved clips identify a player for this team."));
+    profile.replaceChildren(h("p",{class:"empty"}, query ? "No matching players." : "No players listed for this team."));
+    return;
+  }
+  const identity = [teams[active.team], active.number && "No. " + active.number, active.position, active.appearance]
+    .filter(Boolean).join(" · ");
+  const heading = [h("h3",{},active.name), h("p",{},identity)];
+  if (Number.isFinite(active.lineupAt)) heading.push(h("a",{href:clipUrl(active.lineupAt),target:"_blank",rel:"noopener"},"Broadcast lineup"));
+  const hasStatEvents = active.clips.some(([event]) => event.type !== "substitution");
+  if (!active.clips.length) {
+    profile.replaceChildren(...heading, h("p",{class:"empty"},"No reviewed actions yet."));
     return;
   }
   const pair = (made, attempted) => attempted ? `${made}/${attempted}` : "—";
@@ -446,8 +492,14 @@ function renderPlayers() {
   const display = (rows) => rows.map(([name,value]) => h("div",{},h("dt",{},name),h("dd",{},String(value))));
   const chances = active.assists + active.keyPasses;
   const unblocked = active.on + active.off;
-  const metrics = [["Goals",active.goals],["Shots on target",pair(active.on,active.shots)],
-    ["Passes completed",pair(active.complete,active.passes)],["Chances created",chances]];
+  const metrics = active.position === "Goalkeeper"
+    ? [["Saves",active.saves],["Penalties saved",active.penaltiesSaved]]
+    : [["Goals",active.goals],["Shots on target",pair(active.on,active.shots)],
+      ["Passes completed",pair(active.complete,active.passes)],["Chances created",chances]];
+  for (const [label, count] of [["Penalties won",active.penaltiesWon],["Penalties conceded",active.penaltiesConceded],
+    ["Fouls conceded",active.fouls],["Fouls won",active.foulsWon],["Ball recoveries",active.recoveries]]) {
+    if (count) metrics.push([label,count]);
+  }
   const breakdown = [
     ["Shooting", [["Shots",active.shots],["On target",active.on],["Off target",active.off],["Blocked",active.blocked],["Woodwork",active.woodwork],
       ["Shooting accuracy",rate(active.on,unblocked)],["Chance conversion",rate(active.goals,unblocked)],["Own goals",active.ownGoals]]],
@@ -458,13 +510,20 @@ function renderPlayers() {
       ["Turnovers lost",active.turnovers],["Saves",active.saves],["Fouls conceded",active.fouls],["Fouls won",active.foulsWon],
       ["Offsides",active.offsides],["Yellow cards",active.yellow],["Second yellows",active.secondYellow],["Red cards",active.red]]]
   ];
-  profile.replaceChildren(h("h3",{},active.name),h("p",{},teams[active.team] + (active.number ? " · No. " + active.number : "")),
+  if (active.penalties || active.penaltiesSaved || active.penaltiesWon || active.penaltiesConceded) {
+    breakdown.push(["Penalties", [["Scored",pair(active.penaltiesScored,active.penalties)],["Saved",active.penaltiesSaved],
+      ["Won",active.penaltiesWon],["Conceded",active.penaltiesConceded]]]);
+  }
+  const stats = hasStatEvents ? [
     h("dl",{class:"profile-metrics"},...display(metrics)),
     h("details",{class:"player-stat-details"},h("summary",{},"Full stat breakdown"),h("p",{},"Counts use saved clips. A dash means there are no attempts for the rate."),
-      ...breakdown.map(([title,rows]) => h("section",{},h("h4",{},title),h("dl",{class:"stat-breakdown"},...display(rows))))),
+      ...breakdown.map(([title,rows]) => h("section",{},h("h4",{},title),h("dl",{class:"stat-breakdown"},...display(rows)))))
+  ] : [h("p",{class:"empty"},"Only a substitution has been reviewed for this player.")];
+  profile.replaceChildren(...heading, ...stats,
     h("h4",{},"Tagged clips"),
     h("div",{class:"profile-clips"},...active.clips.sort(([a],[b]) => order(a) - order(b) || a.clip - b.clip).map(([event, role]) =>
-      h("button",{type:"button",class:"player-clip",onclick:() => openClip(event)},h("span",{},event.minute + "′"),role + " · " + labels[event.outcome],h("span",{},"Play")))));
+      h("button",{type:"button",class:"player-clip",onclick:() => openClip(event)},h("span",{},event.minute + "′"),
+        event.type === "substitution" ? role : role + (event.penalty ? " (penalty)" : "") + " · " + labels[event.outcome],h("span",{},"Play")))));
 }
 function renderSummary() {
   const shots = events.filter((event) => event.type === "shot");
@@ -488,6 +547,8 @@ function syncFields(preferred) {
   el("creator-label").textContent = fields.outcome.value === "goal" ? "Assist" : "Key pass by";
   el("receiver-field").hidden = !deliveryTypes.has(type) || fields.outcome.value !== "complete";
   el("recovery-field").hidden = type !== "turnover";
+  el("substitution-field").hidden = type !== "substitution";
+  el("penalty-field").hidden = !["shot","save","foul"].includes(type);
   const hints = {
     shot: fields.outcome.value === "lastLineBlock" ? "Use this when a last defender prevents a goal." : fields.outcome.value === "goal"
       ? "Credit the final teammate touch that set up the goal. Leave blank for goals scored directly from a free kick, corner or penalty."
@@ -516,7 +577,8 @@ function prepareForm(event, reviewing = false) {
   el("location-fields").open = false;
   el("tag-notes").open = false;
   if (event) {
-    for (const key of ["team","type","minute","player","assist","receiver","gainedBy","x","y","notes"]) fields[key].value = event[key] ?? "";
+    for (const key of ["team","type","minute","player","assist","receiver","gainedBy","outgoing","x","y","notes"]) fields[key].value = event[key] ?? "";
+    fields.penalty.checked = !!event.penalty;
     if (event.outcome !== "goal") fields.assist.value = event.keyPass ?? "";
     if (event.gainedBy == null) fields.gainedBy.value = fixture.reviews?.[event.id]?.gainedBy ?? "";
     fields.clip.value = clock(event.clip);
@@ -559,11 +621,17 @@ function renderEvidence() {
   const status = reviewState(event);
   const reviewed = fixture.reviews?.[event.id];
   const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
-  el("evidence-title").textContent = labels[event.type] + " · " + (event.player || teams[event.team] + direction);
+  const participant = event.type === "substitution" && event.player && event.outgoing
+    ? event.player + " on · " + event.outgoing + " off"
+    : event.player || teams[event.team] + direction;
+  el("evidence-title").textContent = labels[event.type] + " · " + participant;
   const badge = el("evidence-status");
   badge.dataset.status = status;
   badge.textContent = reviewLabels[status];
-  el("evidence-note").textContent = reviewed?.notes ?? event.reviewHint ?? event.notes ?? "";
+  el("evidence-note").textContent = event.notes ?? reviewed?.notes ?? event.reviewHint ?? "";
+  const source = el("evidence-source");
+  source.hidden = !event.sourceUrl;
+  if (event.sourceUrl) source.href = event.sourceUrl;
   el("evidence-flags").replaceChildren(...(event.screeningFlags ?? []).map((flag) => h("li", {}, flag)));
   const moments = [["Clip lead-in", event.clip]];
   if (event.sourceWindow) {
@@ -650,7 +718,7 @@ function renderReview() {
     const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
     const pending = reviewView === "pending";
     return h("button",{class:"review-choice",type:"button", "aria-pressed":String(selectedEvidence?.id === event.id),onclick:() => {
-      openClip(event,pending ? "review" : "view");
+      openClip(events.find((saved) => saved.id === event.id) ?? event,pending ? "review" : "view");
       for (const button of el("review-list").querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.clip === event.id));
     }, "data-clip":event.id}, h("span",{class:"minute"},event.minute ? event.minute + "′" : clock(event.clip)),
     h("span",{},h("strong",{},labels[event.type]),h("small",{},teams[event.team] + direction)),h("span",{class:"choice-arrow", "aria-hidden":"true"},"›"));
@@ -737,6 +805,15 @@ form.addEventListener("submit", (submit) => {
   }
   if (original?.observedWindow) event.observedWindow = original.observedWindow;
   if (original?.identityWindow) event.identityWindow = original.identityWindow;
+  if (original?.sourceUrl) event.sourceUrl = original.sourceUrl;
+  if (!el("penalty-field").hidden && fields.penalty.checked) event.penalty = true;
+  if (event.type === "substitution" && fields.outgoing.value.trim()) {
+    event.outgoing = fields.outgoing.value.trim();
+    if (event.player && playerKey(event.team,event.player) === playerKey(event.team,event.outgoing)) {
+      el("form-status").textContent = "Choose different players for the substitution.";
+      return;
+    }
+  }
   if (event.type === "turnover") {
     event.toTeam = teamIds.find((id) => id !== event.team);
     event.gainedBy = fields.gainedBy.value.trim();
@@ -747,6 +824,9 @@ form.addEventListener("submit", (submit) => {
       el("form-status").textContent = "Choose a different player for the pass receiver.";
       return;
     }
+    if (original?.createdShot && event.team === original.team && event.clip === original.clip &&
+      playerKey(event.team,event.player) === playerKey(event.team,original.player) &&
+      playerKey(event.team,event.receiver) === playerKey(event.team,original.receiver)) event.createdShot = original.createdShot;
   }
   if (event.type === "shot") {
     const creator = fields.assist.value.trim();
@@ -784,6 +864,7 @@ for (const key of ["x","y"]) fields[key].addEventListener("input", renderDraftPi
 el("centre-tab").addEventListener("click", () => showWorkspace("centre"));
 el("tag-tab").addEventListener("click", () => showWorkspace("studio"));
 el("players-tab").addEventListener("click", () => showWorkspace("players"));
+el("player-search").addEventListener("input", renderPlayers);
 document.querySelector("[data-studio]").addEventListener("click", () => showWorkspace("studio"));
 el("capture-time").addEventListener("click", captureStudioTime);
 el("local-video").addEventListener("change", (change) => useLocalStudioVideo(change.target.files[0]));
