@@ -86,12 +86,17 @@
       <form class="panel tag-form" id="tag-form" hidden>
         <div class="panel-top"><div><h3 id="form-title">New event</h3><p id="form-status" role="status" aria-live="polite"></p></div></div>
         <div class="form-body">
-          <div class="form-row"><label>Team<select name="team" required><option value="nau">Nairobi United</option><option value="tus">Tusker FC</option></select></label><label>Event<select name="type" required><option value="shot">Shot</option><option value="pass">Pass</option><option value="save">Save</option><option value="card">Card</option><option value="tackle">Tackle</option><option value="interception">Interception</option><option value="foul">Foul</option><option value="corner">Corner</option><option value="offside">Offside</option><option value="turnover">Turnover</option></select></label></div>
+          <div class="form-row"><label>Team<select name="team" required><option value="nau">Nairobi United</option><option value="tus">Tusker FC</option></select></label><label>Event<select name="type" required>
+            <optgroup label="Attack and distribution"><option value="shot">Shot</option><option value="pass">Pass</option><option value="cross">Cross</option><option value="throwIn">Throw-in</option><option value="keeperThrow">Keeper throw</option><option value="takeOn">Take-on</option><option value="ownGoal">Own goal</option></optgroup>
+            <optgroup label="Defending"><option value="save">Save</option><option value="tackle">Tackle</option><option value="interception">Interception</option><option value="clearance">Clearance</option><option value="block">Shot block</option><option value="passBlock">Pass block</option><option value="aerial">Aerial duel</option><option value="turnover">Turnover</option></optgroup>
+            <optgroup label="Referee decisions"><option value="card">Card</option><option value="foul">Foul</option><option value="corner">Corner</option><option value="offside">Offside</option></optgroup>
+          </select></label></div>
           <label>Player <span class="optional">Optional if unidentified</span><input name="player" list="player-names" maxlength="70" placeholder="Player name"><datalist id="player-names"></datalist></label>
           <label>Outcome<select name="outcome" required></select></label>
-          <div id="assist-field"><label>Assist <span class="optional">Optional</span><input name="assist" list="player-names" maxlength="70" placeholder="Player name"></label></div>
+          <p class="event-coding-hint" id="event-coding-hint" hidden></p>
+          <div id="assist-field"><label><span id="creator-label">Assist</span> <span class="optional">Optional</span><input name="assist" list="player-names" maxlength="70" placeholder="Player name"></label></div>
           <div id="receiver-field" hidden><label>Received by <span class="optional">Optional</span><input name="receiver" list="player-names" maxlength="70" placeholder="Player name"></label></div>
-          <div id="recovery-field" hidden><label>Won back by <span class="optional">Optional</span><input name="gainedBy" list="opponent-names" maxlength="70" placeholder="Opponent name"><datalist id="opponent-names"></datalist></label></div>
+          <div id="recovery-field" hidden><label>First player in control <span class="optional">Optional</span><input name="gainedBy" list="opponent-names" maxlength="70" placeholder="Opponent name"><datalist id="opponent-names"></datalist></label></div>
           <details class="tag-timing" id="tag-timing"><summary>Edit clip timing</summary><div class="form-row"><label>Match minute<input name="minute" required placeholder="e.g. 85 or 90+3" maxlength="7" pattern="[0-9]{1,3}(\+[0-9]{1,2})?"></label><label>Clip start (mm:ss)<input name="clip" required placeholder="e.g. 08:30" maxlength="7" pattern="[0-9]{1,3}:[0-5][0-9]"></label></div>
           <button type="button" class="secondary capture-button" id="capture-time" disabled>Use current video time</button>
           </details>

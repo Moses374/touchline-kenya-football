@@ -5,9 +5,19 @@ const teams = fixture.teams ?? { nau: "Nairobi United", tus: "Tusker FC" };
 const shortTeams = fixture.shortTeams ?? { nau: "Nairobi", tus: "Tusker" };
 const teamIds = Object.keys(teams);
 const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "Goal", on: "On target", off: "Off target", blocked: "Blocked", complete: "Complete", incomplete: "Incomplete", kept: "Held", parried: "Parried", yellow: "Yellow", red: "Red", tackle: "Tackle", interception: "Interception", foul: "Foul", corner: "Corner", offside: "Offside", turnover: "Turnover", won: "Won", lost: "Lost", recovered: "Recovered", deflected: "Deflected", committed: "Committed", wonFoul: "Won foul", awarded: "Awarded", dispossessed: "Dispossessed", miscontrol: "Miscontrol" };
-labels.intercepted = "Pass intercepted";
-labels.lostControl = "Control lost";
-const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted", "lostControl"] };
+Object.assign(labels, {intercepted:"Pass intercepted", lostControl:"Control lost", lastLineBlock:"Last-line block",
+  woodwork:"Hit woodwork without scoring", secondYellow:"Second yellow", cross:"Cross", throwIn:"Throw-in",
+  keeperThrow:"Keeper throw", ownGoal:"Own goal", clearance:"Clearance", block:"Shot block", passBlock:"Pass block",
+  recorded:"Recorded", takeOn:"Take-on", aerial:"Aerial duel"});
+const outcomes = {
+  shot: ["goal", "on", "off", "blocked", "lastLineBlock", "woodwork"], ownGoal: ["goal"],
+  pass: ["complete", "incomplete"], cross: ["complete", "incomplete"], throwIn: ["complete", "incomplete"], keeperThrow: ["complete", "incomplete"],
+  save: ["kept", "parried"], card: ["yellow", "secondYellow", "red"],
+  tackle: ["won", "lost"], interception: ["recovered", "deflected"], clearance: ["recorded"], block: ["blocked"], passBlock: ["blocked"], takeOn: ["won", "lost"], aerial: ["won", "lost"],
+  foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted", "lostControl"]
+};
+const onTarget = new Set(["goal", "on", "lastLineBlock"]);
+const deliveryTypes = new Set(["pass", "cross", "throwIn", "keeperThrow"]);
 const storageKey = isBandari ? "touchline-bandari-gor-v1" : "touchline-nairobi-tusker-2026-v1";
 const el = (id) => document.getElementById(id);
 const form = el("tag-form");
@@ -146,7 +156,8 @@ function pitch() {
 }
 function marker(field, event, draft = false) {
   const type = draft ? "span" : "button";
-  const className = "marker " + event.outcome + (event.team === teamIds[1] ? " away" : "") + (draft ? " draft" : event.id === activeId ? " active" : "");
+  const outcomeClass = event.outcome === "lastLineBlock" ? "on" : event.outcome === "woodwork" ? "off" : event.outcome;
+  const className = "marker " + outcomeClass + (event.team === teamIds[1] ? " away" : "") + (draft ? " draft" : event.id === activeId ? " active" : "");
   const description = draft ? "Selected shot location" : event.minute + "′ " + playerName(event) + " · " + labels[event.outcome];
   const point = h(type, {class:className, title:description, "aria-label":description});
   if (!draft) {
@@ -337,7 +348,13 @@ function tally() {
   const roster = new Map((fixture.players ?? []).map((player) => [playerKey(player.team, player.name), player]));
   function get(team, name) {
     const key = playerKey(team, name);
-    if (!players.has(key)) players.set(key,{key,team,name,number:roster.get(key)?.number,clips:[],shots:0,on:0,goals:0,assists:0,passes:0,complete:0,receptions:0,saves:0,cards:0,tackles:0,interceptions:0,fouls:0,turnovers:0,turnoversWon:0});
+    if (!players.has(key)) players.set(key,{
+      key, team, name, number:roster.get(key)?.number, clips:[],
+      shots:0, on:0, off:0, blocked:0, woodwork:0, goals:0, ownGoals:0, assists:0, keyPasses:0,
+      passes:0, complete:0, crosses:0, crossesComplete:0, receptions:0, takeOns:0, takeOnsWon:0,
+      saves:0, yellow:0, secondYellow:0, red:0, tackles:0, tacklesWon:0, interceptions:0, clearances:0, blocks:0, passBlocks:0,
+      fouls:0, foulsWon:0, offsides:0, turnovers:0, recoveries:0, aerials:0, aerialsWon:0
+    });
     return players.get(key);
   }
   for (const event of events) {
@@ -346,16 +363,36 @@ function tally() {
       row.clips.push([event, labels[event.type]]);
       if (event.type === "shot") {
         row.shots++;
-        if (event.outcome === "goal" || event.outcome === "on") row.on++;
+        if (onTarget.has(event.outcome)) row.on++;
+        if (event.outcome === "off" || event.outcome === "woodwork") row.off++;
+        if (event.outcome === "blocked") row.blocked++;
+        if (event.outcome === "woodwork") row.woodwork++;
         if (event.outcome === "goal") row.goals++;
+      } else if (event.type === "ownGoal") row.ownGoals++;
+      else if (event.type === "cross") {
+        row.crosses++;
+        if (event.outcome === "complete") row.crossesComplete++;
       } else if (event.type === "pass") {
         row.passes++;
         if (event.outcome === "complete") row.complete++;
       } else if (event.type === "save") row.saves++;
-      else if (event.type === "card") row.cards++;
-      else if (event.type === "tackle" && event.outcome === "won") row.tackles++;
-      else if (event.type === "interception") row.interceptions++;
-      else if (event.type === "foul" && event.outcome === "committed") row.fouls++;
+      else if (event.type === "card" && outcomes.card.includes(event.outcome)) row[event.outcome]++;
+      else if (event.type === "tackle") {
+        row.tackles++;
+        if (event.outcome === "won") row.tacklesWon++;
+      } else if (event.type === "interception") row.interceptions++;
+      else if (event.type === "clearance") row.clearances++;
+      else if (event.type === "block") row.blocks++;
+      else if (event.type === "passBlock") row.passBlocks++;
+      else if (event.type === "aerial") {
+        row.aerials++;
+        if (event.outcome === "won") row.aerialsWon++;
+      } else if (event.type === "takeOn") {
+        row.takeOns++;
+        if (event.outcome === "won") row.takeOnsWon++;
+      } else if (event.type === "foul" && event.outcome === "committed") row.fouls++;
+      else if (event.type === "foul" && event.outcome === "wonFoul") row.foulsWon++;
+      else if (event.type === "offside") row.offsides++;
       else if (event.type === "turnover") row.turnovers++;
     }
     if (event.type === "shot" && event.outcome === "goal" && event.assist) {
@@ -363,16 +400,21 @@ function tally() {
       player.assists++;
       player.clips.push([event, "Assist"]);
     }
+    if (event.type === "shot" && event.outcome !== "goal" && event.keyPass) {
+      const player = get(event.team,event.keyPass);
+      player.keyPasses++;
+      player.clips.push([event,"Key pass"]);
+    }
     const recovered = event.gainedBy ?? fixture.reviews?.[event.id]?.gainedBy;
     if (event.type === "turnover" && event.toTeam && recovered) {
       const player = get(event.toTeam,recovered);
-      player.turnoversWon++;
-      player.clips.push([event,"Turnover won"]);
+      player.recoveries++;
+      player.clips.push([event,"Ball recovery"]);
     }
-    if (event.type === "pass" && event.outcome === "complete" && event.receiver) {
+    if (deliveryTypes.has(event.type) && event.outcome === "complete" && event.receiver) {
       const player = get(event.team,event.receiver);
-      player.receptions++;
-      player.clips.push([event,"Pass received"]);
+      if (event.type === "pass") player.receptions++;
+      player.clips.push([event, labels[event.type] + " received"]);
     }
   }
   return [...players.values()].sort((a,b) => b.goals-a.goals || b.assists-a.assists || b.shots-a.shots || a.name.localeCompare(b.name));
@@ -385,7 +427,7 @@ function renderPlayers() {
   const filtered = rows.filter((row) => selectedPlayerTeam === "all" || row.team === selectedPlayerTeam);
   const active = filtered.find((row) => row.key === selectedPlayerId) ?? filtered[0];
   selectedPlayerId = active?.key;
-  const unknown = events.filter((event) => !event.player && !event.assist && !event.receiver && !event.gainedBy && !fixture.reviews?.[event.id]?.gainedBy).length;
+  const unknown = events.filter((event) => !event.player && !event.assist && !event.keyPass && !event.receiver && !event.gainedBy && !fixture.reviews?.[event.id]?.gainedBy).length;
   el("player-coverage").textContent = `Saved clips only · ${events.length - unknown} with an identified player · ${unknown} unassigned`;
   el("player-rows").replaceChildren(...filtered.map((row) => h("button",{
     type:"button", class:"player-choice", "aria-pressed":String(row === active), onclick:() => {
@@ -399,11 +441,27 @@ function renderPlayers() {
     profile.replaceChildren(h("p",{class:"empty"},"No saved clips identify a player for this team."));
     return;
   }
-  const metrics = [["Goals",active.goals],["Shots on target",active.shots ? `${active.on}/${active.shots}` : "—"],
-    ["Passes completed",active.passes ? `${active.complete}/${active.passes}` : "—"],["Turnovers lost",active.turnovers]];
-  const other = [["Turnovers won",active.turnoversWon],["Passes received",active.receptions],["Assists",active.assists],["Saves",active.saves],["Tackles won",active.tackles],["Interceptions",active.interceptions],["Fouls",active.fouls],["Cards",active.cards]].filter(([,count]) => count);
+  const pair = (made, attempted) => attempted ? `${made}/${attempted}` : "—";
+  const rate = (made, attempted) => attempted ? `${Math.round(100 * made / attempted)}%` : "—";
+  const display = (rows) => rows.map(([name,value]) => h("div",{},h("dt",{},name),h("dd",{},String(value))));
+  const chances = active.assists + active.keyPasses;
+  const unblocked = active.on + active.off;
+  const metrics = [["Goals",active.goals],["Shots on target",pair(active.on,active.shots)],
+    ["Passes completed",pair(active.complete,active.passes)],["Chances created",chances]];
+  const breakdown = [
+    ["Shooting", [["Shots",active.shots],["On target",active.on],["Off target",active.off],["Blocked",active.blocked],["Woodwork",active.woodwork],
+      ["Shooting accuracy",rate(active.on,unblocked)],["Chance conversion",rate(active.goals,unblocked)],["Own goals",active.ownGoals]]],
+    ["Passing and creation", [["Pass completion",rate(active.complete,active.passes)],["Crosses completed",pair(active.crossesComplete,active.crosses)],
+      ["Assists",active.assists],["Key passes",active.keyPasses],["Completed passes received",active.receptions],["Take-ons won",pair(active.takeOnsWon,active.takeOns)]]],
+    ["Defending and discipline", [["Tackles won",pair(active.tacklesWon,active.tackles)],["Interceptions",active.interceptions],
+      ["Ball recoveries",active.recoveries],["Clearances",active.clearances],["Shot blocks",active.blocks],["Pass blocks",active.passBlocks],["Aerial duels won",pair(active.aerialsWon,active.aerials)],
+      ["Turnovers lost",active.turnovers],["Saves",active.saves],["Fouls conceded",active.fouls],["Fouls won",active.foulsWon],
+      ["Offsides",active.offsides],["Yellow cards",active.yellow],["Second yellows",active.secondYellow],["Red cards",active.red]]]
+  ];
   profile.replaceChildren(h("h3",{},active.name),h("p",{},teams[active.team] + (active.number ? " · No. " + active.number : "")),
-    h("dl",{class:"profile-metrics"},...[...metrics,...other].map(([title,value]) => h("div",{},h("dt",{},title),h("dd",{},String(value))))),
+    h("dl",{class:"profile-metrics"},...display(metrics)),
+    h("details",{class:"player-stat-details"},h("summary",{},"Full stat breakdown"),h("p",{},"Counts use saved clips. A dash means there are no attempts for the rate."),
+      ...breakdown.map(([title,rows]) => h("section",{},h("h4",{},title),h("dl",{class:"stat-breakdown"},...display(rows))))),
     h("h4",{},"Tagged clips"),
     h("div",{class:"profile-clips"},...active.clips.sort(([a],[b]) => order(a) - order(b) || a.clip - b.clip).map(([event, role]) =>
       h("button",{type:"button",class:"player-clip",onclick:() => openClip(event)},h("span",{},event.minute + "′"),role + " · " + labels[event.outcome],h("span",{},"Play")))));
@@ -411,7 +469,7 @@ function renderPlayers() {
 function renderSummary() {
   const shots = events.filter((event) => event.type === "shot");
   const pairs = (items) => teamIds.map((team) => items.filter((e) => e.team === team).length).join(" : ");
-  const metrics = [["Tagged shots", pairs(shots)], ["Shots on target", pairs(shots.filter((e) => ["on","goal"].includes(e.outcome)))], ["Tagged events",events.length]];
+  const metrics = [["Tagged shots", pairs(shots)], ["Shots on target", pairs(shots.filter((e) => onTarget.has(e.outcome)))], ["Tagged events",events.length]];
   if (isBandari) metrics.push(["Tagged turnovers",pairs(events.filter((event) => event.type === "turnover"))]);
   el("metrics").replaceChildren(...metrics.map(([title,value]) => h("div",{class:"metric"},h("span",{},title),h("strong",{},String(value)))));
 }
@@ -426,9 +484,22 @@ function syncFields(preferred) {
   }
   if (outcomes[type].includes(value)) fields.outcome.value = value;
   el("location-fields").hidden = type !== "shot";
-  el("assist-field").hidden = type !== "shot" || fields.outcome.value !== "goal";
-  el("receiver-field").hidden = type !== "pass" || fields.outcome.value !== "complete";
+  el("assist-field").hidden = type !== "shot" || !fields.outcome.value;
+  el("creator-label").textContent = fields.outcome.value === "goal" ? "Assist" : "Key pass by";
+  el("receiver-field").hidden = !deliveryTypes.has(type) || fields.outcome.value !== "complete";
   el("recovery-field").hidden = type !== "turnover";
+  const hints = {
+    shot: fields.outcome.value === "lastLineBlock" ? "Use this when a last defender prevents a goal." : fields.outcome.value === "goal"
+      ? "Credit the final teammate touch that set up the goal. Leave blank for goals scored directly from a free kick, corner or penalty."
+      : "Credit the final passer only if their delivery directly set up the attempt.",
+    pass: "A complete pass reaches a teammate directly. Tag crosses and throws separately.",
+    tackle: "Use for a legal ground challenge that takes the ball away from a player in control.",
+    interception: "Use when the defender reads the pass and moves into its path. Use Pass block for a generic cutout.",
+    turnover: "Credit recovery to the first opponent who establishes control in live play.",
+    ownGoal: "Select the defending team and the player credited with the own goal."
+  };
+  el("event-coding-hint").textContent = hints[type] ?? "";
+  el("event-coding-hint").hidden = !hints[type];
   fields.x.required = fields.y.required = false;
   renderDraftPitch();
 }
@@ -446,6 +517,7 @@ function prepareForm(event, reviewing = false) {
   el("tag-notes").open = false;
   if (event) {
     for (const key of ["team","type","minute","player","assist","receiver","gainedBy","x","y","notes"]) fields[key].value = event[key] ?? "";
+    if (event.outcome !== "goal") fields.assist.value = event.keyPass ?? "";
     if (event.gainedBy == null) fields.gainedBy.value = fixture.reviews?.[event.id]?.gainedBy ?? "";
     fields.clip.value = clock(event.clip);
   }
@@ -655,7 +727,7 @@ form.addEventListener("submit", (submit) => {
     id:editId || (globalThis.crypto?.randomUUID?.() ?? String(Date.now())),
     team:fields.team.value,type:fields.type.value,outcome:fields.outcome.value,
     player:fields.player.value.trim(),minute:fields.minute.value,clip,
-    assist:el("assist-field").hidden ? "" : fields.assist.value.trim(),
+    assist:"",
     notes:fields.notes.value.trim(),
     source:proposalId ? "reviewed suggestion" : original?.source ?? "manual"
   };
@@ -677,6 +749,13 @@ form.addEventListener("submit", (submit) => {
     }
   }
   if (event.type === "shot") {
+    const creator = fields.assist.value.trim();
+    if (creator && event.player && playerKey(event.team,event.player) === playerKey(event.team,creator)) {
+      el("form-status").textContent = "Choose a different player for the assist or key pass.";
+      return;
+    }
+    if (event.outcome === "goal") event.assist = creator;
+    else if (creator) event.keyPass = creator;
     const [x,y] = [fields.x.valueAsNumber,fields.y.valueAsNumber];
     if (Number.isFinite(x) !== Number.isFinite(y)) {
       el("location-fields").open = true;

@@ -4,6 +4,8 @@ Touchline is a private prototype for clip-linked football match tagging and stat
 
 Read [START HERE](START%20HERE.md) for the local preview and current state. [CLAUDE PROMPT](CLAUDE%20PROMPT.txt) is the continuation brief.
 
+[Player stat definitions](STAT-DEFINITIONS.md) describes the counting rules behind the Players screen and what needs additional collection.
+
 The full Bandari broadcast and ONNX weights are stored with Git LFS. After cloning, run:
 
     git lfs pull
