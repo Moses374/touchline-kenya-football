@@ -277,6 +277,21 @@ window.bandariFixture = {
       "source": "manual"
     },
     {
+      "id": "review-namasaka-yellow",
+      "team": "ban",
+      "type": "card",
+      "outcome": "yellow",
+      "player": "Danson Namasaka",
+      "observedWindow": [
+        2636,
+        2637
+      ],
+      "notes": "The broadcast booking graphic names Bandari No. 17 Danson Namasaka.",
+      "minute": "27",
+      "clip": 2633,
+      "source": "manual"
+    },
+    {
       "id": "review-ochieng-first-half-foul",
       "team": "gor",
       "type": "foul",
@@ -355,6 +370,37 @@ window.bandariFixture = {
       "sourceUrl": "https://peopledaily.digital/news/gor-mahia-put-aside-their-financial-woes-to-blank/amp",
       "minute": "45+1",
       "clip": 3761,
+      "source": "manual"
+    },
+    {
+      "id": "review-sosthenes-yellow",
+      "team": "ban",
+      "type": "card",
+      "outcome": "yellow",
+      "player": "Iddah Sosthenes",
+      "observedWindow": [
+        5308,
+        5309
+      ],
+      "notes": "The broadcast booking graphic names Bandari No. 18 Iddah Sosthenes.",
+      "minute": "53",
+      "clip": 5305,
+      "source": "manual"
+    },
+    {
+      "id": "review-bandari-substitution-55",
+      "team": "ban",
+      "type": "substitution",
+      "outcome": "replaced",
+      "player": "Shaban Kenga",
+      "outgoing": "Danson Namasaka",
+      "observedWindow": [
+        5426,
+        5436
+      ],
+      "notes": "The broadcast identifies Bandari No. 7 Shaban Kenga as the replacement for No. 17 Danson Namasaka.",
+      "minute": "55",
+      "clip": 5423,
       "source": "manual"
     },
     {
@@ -611,6 +657,58 @@ window.bandariFixture = {
       "notes": "Oluoch makes a second save on the open-play rebound.",
       "minute": "66",
       "clip": 6094,
+      "source": "manual"
+    },
+    {
+      "id": "review-bandari-substitution-73",
+      "team": "ban",
+      "type": "substitution",
+      "outcome": "replaced",
+      "player": "Benjamin Mosha",
+      "outgoing": "Collins Agade",
+      "observedWindow": [
+        6470,
+        6476
+      ],
+      "notes": "The substitution graphic names No. 20 Benjamin Mosha as the replacement for No. 22 Collins Agade.",
+      "minute": "73",
+      "clip": 6467,
+      "source": "manual"
+    },
+    {
+      "id": "review-gor-substitution-73",
+      "team": "gor",
+      "type": "substitution",
+      "outcome": "replaced",
+      "player": "Ernest Wendo",
+      "outgoing": "Clifton Miheso",
+      "observedWindow": [
+        6489,
+        6496
+      ],
+      "notes": "The substitution graphic names No. 20 Ernest Wendo as the replacement for No. 23 Clifton Miheso.",
+      "minute": "73",
+      "clip": 6486,
+      "source": "manual"
+    },
+    {
+      "id": "review-gor-substitution-82",
+      "team": "gor",
+      "type": "substitution",
+      "outcome": "replaced",
+      "player": "Dickson Ambundo",
+      "outgoing": "Gnamien Yikpe",
+      "observedWindow": [
+        7015,
+        7022
+      ],
+      "identityWindow": [
+        7015,
+        7021
+      ],
+      "notes": "The substitution board shows No. 17 Ambundo replacing No. 9 Yikpe.",
+      "minute": "82",
+      "clip": 7012,
       "source": "manual"
     }
   ],
@@ -1393,6 +1491,13 @@ window.bandariFixture = {
       "lineupAt": 868
     },
     {
+      "team": "ban",
+      "number": 20,
+      "name": "Benjamin Mosha",
+      "appearance": "Substitute",
+      "lineupAt": 868
+    },
+    {
       "team": "gor",
       "number": 29,
       "name": "Boniface Oluoch",
@@ -1496,6 +1601,18 @@ window.bandariFixture = {
       "team": "gor",
       "number": 11,
       "name": "Boniface Omondi",
+      "appearance": "Substitute"
+    },
+    {
+      "team": "gor",
+      "number": 17,
+      "name": "Dickson Ambundo",
+      "appearance": "Substitute"
+    },
+    {
+      "team": "gor",
+      "number": 20,
+      "name": "Ernest Wendo",
       "appearance": "Substitute"
     }
   ],
