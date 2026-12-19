@@ -1,0 +1,14 @@
+{
+  "holdout-turnover-5631400-5632200": {"status":"inconclusive","notes":"Gor takes the loose ball after a challenge that leaves a Bandari player down. The video-only source cannot establish whether the whistle preceded Gor control."},
+  "holdout-turnover-5774800-5775200": {"status":"rejected","notes":"A Bandari player plays a dropping ball with a high boot. A Gor player pursues the airborne ball without controlling it."},
+  "holdout-turnover-5807400-5808000": {"status":"rejected","notes":"Gor retrieves the ball near the corner and crosses. There is no preceding Bandari control in the proposed window."},
+  "holdout-turnover-5838400-5838800": {"status":"inconclusive","notes":"A white shirt and a blue shirt contest the ball near the far line. The footage does not establish settled Gor control before Bandari continues."},
+  "holdout-turnover-5840800-5841600": {"status":"rejected","notes":"Bandari continues its attack and gets the shot away. No white-shirted player takes control before the shot."},
+  "holdout-turnover-5841800-5842800": {"status":"confirmed","manualId":"t3","notes":"Gor No. 18 collects the ball after the goalkeeper stops the shot and carries it away from pressure."},
+  "holdout-turnover-5948800-5949400": {"status":"confirmed","manualId":"t5","notes":"Gor intercepts the Bandari pass and shields the ball by the near touchline before it goes out."},
+  "holdout-turnover-5998000-5999000": {"status":"rejected","notes":"One Bandari player falls under a challenge and another blue shirt gathers the loose ball. Gor never has established control."},
+  "holdout-auto-pass-5623400": {"status":"rejected","notes":"The image pans over the same Gor player. No separate passer and receiver are visible in this window."},
+  "holdout-auto-pass-5666200": {"status":"rejected","notes":"The same Bandari player settles a bouncing ball and carries it. The proposed start and end follow one player."},
+  "holdout-auto-pass-5789000": {"status":"rejected","notes":"The same Gor player carries the ball through midfield. The model mistook movement across the frame for a transfer."},
+  "holdout-auto-pass-5791600": {"status":"rejected","notes":"The tracker jumps to another point in the frame and returns to the same Gor carrier. The later pass to the near side is outside this window."}
+}

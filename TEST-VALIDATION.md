@@ -69,3 +69,22 @@ Reviewed the 720p source in sequences of frames, generally every 0.2 s with tigh
 | Inconclusive | 2 | Far-touchline play around 5358 s and unclear prior Bandari control near 5372–5373 s |
 
 The 5 Hz screen now records long control gaps, missing detections, ball-position jumps, intervening keepers, isolated flips and weak support for the receiving side. It gives first priority to one of these 16 clips, which was confirmed. It downranks the other confirmed loss, where the model lost the ball during a long pass. All 16 stay visible. These clips informed the rules, so this comparison describes their effect on the reviewed sample. Validating precision and recall requires fresh footage and logging turnovers that the model never proposed. Possession is still unavailable.
+
+## Ten-minute holdout · 56:00–66:00, source 5500–6100 s
+
+The manual list was recorded before inference. One frame per second was inspected across the whole stretch, with half-second sequences at selected moments. Five turnovers had sufficiently visible control on both sides of the change. Six other sequences were marked uncertain. Both local copies of the broadcast are video-only, so fouls and restarts were judged from the visible play and referee behavior. The labels include the broadcast's stoppages and camera cuts in the ten-minute denominator, with replay copies excluded as events. The sample can miss turnovers between examined frames or during occlusion.
+
+The comparison matches by change of team and the model's first receiving-team timestamp within 1.5 seconds of the manual range. Each manual turnover can match once. Extra predictions are reported as unmatched and need footage adjudication before they count as false positives. Ball and player weights are unchanged. The runner skips player inference on frames without a usable ball and can resume from its last written sample.
+
+The full scan processed 3,000 frames at 5 Hz. An outfield team was assigned on 336 frames (11.2%). The run started on the CPU and resumed on DirectML with the same weights. The saved output also matched the independently run CPU tail byte-for-byte after the join at 5975.6 s.
+
+| Turnover pass | Candidates | Matched manual tags | Unmatched candidates |
+|---|---:|---:|---:|
+| All | 58 | 4 of 5 | 54 |
+| Higher priority | 8 | 2 of 5 | 6 |
+
+The two priority matches were Gor recovering after the Bandari shot at 61:42–61:43 and Gor intercepting near the touchline at 63:29–63:30. The full list also matched tags around 60:48–60:49 and 61:46–61:48. It missed the Gor recovery around 58:30, where the scan had no reliable preceding Bandari control. The four raw matches were 0, 0, 0.3 and 0.6 s outside the annotated time bounds by the receiving timestamp. Reviewing all eight priority clips yielded two confirmed, four rejected and two inconclusive. The detailed reviews are recorded in `holdout_5500_reviews.json`. The other raw predictions have no complete adjudication.
+
+The first pass heuristic produced four proposals. None matched the three independent pass examples, and visual review rejected all four. Three followed the same carrier across frames and one also lost track of the ball. The first shot heuristic produced zero proposals and missed the known Bandari shot. Around the save the ball was missing for two consecutive samples, and the remaining detections did not support the required approach to the keeper. The next change needs to track the ball and players across pan, occlusion and cuts, then separate a dribble from a transfer to a different player.
+
+Player figures count clip tags with a known role. For example, the broadcast names Francis Afriyie (Gor Mahia No. 19) at his goal and booking, and his shirt is visible on the prior recovery. Wadri (Bandari No. 24) is identified in the replay of his 62′ shot. Unassigned actions still count at team level. The holdout examples include three passes and a shot to check the initial ball-trajectory proposals. They are examples, so they cannot measure whole-window shot or pass recall.

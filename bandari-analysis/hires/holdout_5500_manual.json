@@ -1,0 +1,20 @@
+{
+  "sourceWindow": [5500, 6100],
+  "matchClock": ["56:00", "66:00"],
+  "method": "Reviewed timestamped 720p frames every second, then every half second in selected sequences. Recorded only visible changes from established live control to opponent control before inspecting any model results. Aerial challenges, replay repeats and restarts do not count. Wide views and occlusion can hide additional events.",
+  "turnovers": [
+    {"id":"t1","window":[5649.5,5650.5],"from":"ban","to":"gor","notes":"Gor plays the ball away from the edge of its box after Bandari's attack and breaks upfield."},
+    {"id":"t2","window":[5788,5789.5],"from":"ban","to":"gor","notes":"Gor collects after the Bandari attack and advances centrally before the pass to the near side."},
+    {"id":"t3","window":[5842.5,5843.5],"from":"ban","to":"gor","notes":"Gor's near-side defender collects the ball after the keeper's intervention and dribbles away from a blue attacker."},
+    {"id":"t4","window":[5846.5,5848],"from":"gor","to":"ban","notes":"Bandari wins the ball from the white carrier outside the box and moves it away to the right."},
+    {"id":"t5","window":[5948.5,5950],"from":"ban","to":"gor","notes":"A Gor player intercepts the Bandari ball down the near touchline and shields it before it goes out."}
+  ],
+  "uncertainWindows": [[5505,5509.5],[5577,5582],[5612.5,5615],[5773.5,5777],[5811,5828],[5954.5,5958]],
+  "eventExamples": [
+    {"window":[5668,5669.3],"type":"pass","team":"ban","outcome":"complete","notes":"Bandari plays to a teammate by the near touchline."},
+    {"window":[5669.3,5671.5],"type":"pass","team":"ban","outcome":"complete","notes":"The near-side player sends the ball ahead to another Bandari shirt who carries it down the flank."},
+    {"window":[5792.5,5795.5],"type":"pass","team":"gor","outcome":"complete","notes":"Gor passes diagonally out of the midfield crowd to the near touchline."},
+    {"window":[5841.5,5842.7],"type":"shot","team":"ban","outcome":"on","player":"Wadri","number":24,"identityWindow":[5872.6,5875.0],"notes":"Bandari No. 24 Wadri's close-range attempt is stopped. The alternate-angle replay identifies him and shows the same chance."},
+    {"window":[5709,5710.5],"type":"card","team":"gor","outcome":"yellow","player":"Francis Afriyie","number":19,"notes":"The referee shows yellow. The broadcast names Afriyie in the card graphic at 59:37."}
+  ]
+}

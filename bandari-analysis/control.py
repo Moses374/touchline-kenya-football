@@ -17,23 +17,43 @@ def pick_ball(cands,prev,t,tprev):
         near=[c for c in cands if c[4]>=.08 and math.dist(c[:2],prev[:2])<=90*(t-tprev+.2)/.4]
         if near:return max(near,key=lambda c:c[4]),"tracked"
     return None,None
+
+def classify_frame(t, frame, grass, objects, ball, how):
+    result = {"t": t, "state": "no-ball", "tier": None}
+    if ball is None or grass < .25:
+        return result
+    position = ball[:2]
+    result.update(ball=position, ballScore=ball[4], ballSource=how, state="loose")
+    players = []
+    for obj in objects:
+        if obj[0] not in (1, 2) or obj[4] < 25:
+            continue
+        foot = (obj[1] + obj[3] / 2, obj[2] + obj[4] * .94)
+        team = kit.rule(kit.feats(frame, obj))
+        players.append((math.dist(foot, position) / obj[4], team, foot, obj[4]))
+    result["keepers"] = [{"foot": foot, "height": height} for _, team, foot, height in players if team == "K"]
+    if not players:
+        return result
+    ratio, team, foot, height = min(players, key=lambda player: player[0])
+    opponent = min((other[0] for other in players if other[1] in "BGK" and other[1] != team), default=9)
+    margin = opponent - ratio
+    tier = "controlled" if ratio <= .5 and margin >= .25 else "likely" if ratio <= 1.0 and margin >= .4 else None
+    if tier and team in TEAM:
+        result.update(state=TEAM[team], tier=tier, ratio=round(ratio, 2), playerFoot=foot, playerHeight=height)
+    elif tier and team == "K":
+        result.update(state="keeper", tier=tier, ratio=round(ratio, 2))
+    elif ratio <= 1.0:
+        result.update(state="unknown-kit", ratio=round(ratio, 2))
+    return result
+
 def run(video,players,balls,out,tiles_every=0):
     P,B=load(players,balls);cap=cv2.VideoCapture(video);res=[];prev=None;tprev=-9
     for t,g,objs in P:
-        r={"t":t,"state":"no-ball","tier":None}
         cap.set(cv2.CAP_PROP_POS_MSEC,t*1000);ok,f=cap.read()
         b,how=pick_ball(B.get(round(t,1),[]),prev,t,tprev)
         if b and ok and g>=.25:
-            prev,tprev=b,t;r["ball"]=[b[0],b[1]];r["ballScore"]=b[4];r["ballSource"]=how;r["state"]="loose"
-            c=sorted([(math.dist((o[1]+o[3]/2,o[2]+o[4]*.94),(b[0],b[1]))/o[4],kit.rule(kit.feats(f,o)),o) for o in objs if o[0] in(1,2) and o[4]>=25],key=lambda q:q[0])
-            if c:
-                ratio,k,o=c[0]
-                opp=min((q[0] for q in c if q[1] in"BGK" and q[1]!=k),default=9)
-                tier="controlled" if ratio<=.5 and opp-ratio>=.25 else "likely" if ratio<=1.0 and opp-ratio>=.4 else None
-                if tier and k in TEAM:r|={"state":TEAM[k],"tier":tier,"ratio":round(ratio,2)}
-                elif tier and k=="K":r|={"state":"keeper","tier":tier,"ratio":round(ratio,2)}
-                elif ratio<=1.0:r|={"state":"unknown-kit","ratio":round(ratio,2)}
-        res.append(r)
+            prev,tprev=b,t
+        res.append(classify_frame(t, f, g, objs, b if ok else None, how))
     json.dump(res,open(out,"w"))
     print(Counter(r["state"] for r in res),Counter(r["tier"] for r in res),len(res))
     return res

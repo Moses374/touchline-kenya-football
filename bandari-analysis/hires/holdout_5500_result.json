@@ -1,0 +1,1180 @@
+{
+  "sourceWindow": [
+    5500,
+    6100
+  ],
+  "samplingHz": 5,
+  "sampleCount": 3000,
+  "attributedSamples": 336,
+  "evaluation": {
+    "manualCount": 5,
+    "receptionToleranceSeconds": 1.5,
+    "all": {
+      "candidates": 58,
+      "matched": 4,
+      "matches": [
+        {
+          "manualId": "t3",
+          "modelWindow": [
+            5841.8,
+            5842.8
+          ],
+          "outsideManualWindowSeconds": 0
+        },
+        {
+          "manualId": "t5",
+          "modelWindow": [
+            5948.8,
+            5949.4
+          ],
+          "outsideManualWindowSeconds": 0
+        },
+        {
+          "manualId": "t4",
+          "modelWindow": [
+            5846.0,
+            5846.2
+          ],
+          "outsideManualWindowSeconds": 0.3
+        },
+        {
+          "manualId": "t2",
+          "modelWindow": [
+            5786.8,
+            5787.4
+          ],
+          "outsideManualWindowSeconds": 0.6
+        }
+      ],
+      "missedManualIds": [
+        "t1"
+      ],
+      "unmatchedCandidates": 54,
+      "medianOutsideManualWindowSeconds": 0.15
+    },
+    "prioritized": {
+      "candidates": 8,
+      "matched": 2,
+      "matches": [
+        {
+          "manualId": "t3",
+          "modelWindow": [
+            5841.8,
+            5842.8
+          ],
+          "outsideManualWindowSeconds": 0
+        },
+        {
+          "manualId": "t5",
+          "modelWindow": [
+            5948.8,
+            5949.4
+          ],
+          "outsideManualWindowSeconds": 0
+        }
+      ],
+      "missedManualIds": [
+        "t1",
+        "t2",
+        "t4"
+      ],
+      "unmatchedCandidates": 6,
+      "medianOutsideManualWindowSeconds": 0.0
+    }
+  },
+  "turnoverCandidates": [
+    {
+      "from_t": 5515.0,
+      "to_t": 5518.8,
+      "gap_s": 3.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5515.0,
+        5518.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5519.0,
+      "to_t": 5520.4,
+      "gap_s": 1.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 8,
+      "window_of_possible_change": [
+        5519.0,
+        5520.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5544.4,
+      "to_t": 5548.2,
+      "gap_s": 3.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5544.4,
+        5548.2
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "One likely frame for the losing team"
+      ]
+    },
+    {
+      "from_t": 5548.4,
+      "to_t": 5549.0,
+      "gap_s": 0.6,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5548.4,
+        5549.0
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5549.6,
+      "to_t": 5574.4,
+      "gap_s": 24.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 6,
+      "window_of_possible_change": [
+        5549.6,
+        5574.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Goalkeeper between team assignments",
+        "Ball missing in three or more samples",
+        "Isolated team switch between receiving-team frames",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5588.2,
+      "to_t": 5589.8,
+      "gap_s": 1.6,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 6,
+      "window_of_possible_change": [
+        5588.2,
+        5589.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5598.2,
+      "to_t": 5599.0,
+      "gap_s": 0.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5598.2,
+        5599.0
+      ],
+      "screeningFlags": [
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position"
+      ]
+    },
+    {
+      "from_t": 5602.2,
+      "to_t": 5603.6,
+      "gap_s": 1.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 3,
+      "window_of_possible_change": [
+        5602.2,
+        5603.6
+      ],
+      "screeningFlags": [
+        "Long gap in team control"
+      ]
+    },
+    {
+      "from_t": 5604.4,
+      "to_t": 5607.8,
+      "gap_s": 3.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 10,
+      "window_of_possible_change": [
+        5604.4,
+        5607.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Isolated team switch between receiving-team frames",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5621.0,
+      "to_t": 5623.4,
+      "gap_s": 2.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 5,
+      "window_of_possible_change": [
+        5621.0,
+        5623.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5628.6,
+      "to_t": 5630.0,
+      "gap_s": 1.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 3,
+      "window_of_possible_change": [
+        5628.6,
+        5630.0
+      ],
+      "screeningFlags": [
+        "Long gap in team control"
+      ]
+    },
+    {
+      "from_t": 5630.4,
+      "to_t": 5630.6,
+      "gap_s": 0.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5630.4,
+        5630.6
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5631.4,
+      "to_t": 5632.2,
+      "gap_s": 0.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 8,
+      "window_of_possible_change": [
+        5631.4,
+        5632.2
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5651.6,
+      "to_t": 5652.4,
+      "gap_s": 0.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 3,
+      "window_of_possible_change": [
+        5651.6,
+        5652.4
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5655.6,
+      "to_t": 5656.0,
+      "gap_s": 0.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 7,
+      "window_of_possible_change": [
+        5655.6,
+        5656.0
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position"
+      ]
+    },
+    {
+      "from_t": 5665.4,
+      "to_t": 5665.6,
+      "gap_s": 0.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 12,
+      "window_of_possible_change": [
+        5665.4,
+        5665.6
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5668.4,
+      "to_t": 5668.8,
+      "gap_s": 0.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5668.4,
+        5668.8
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position"
+      ]
+    },
+    {
+      "from_t": 5669.6,
+      "to_t": 5671.4,
+      "gap_s": 1.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 8,
+      "window_of_possible_change": [
+        5669.6,
+        5671.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5672.8,
+      "to_t": 5673.0,
+      "gap_s": 0.2,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5672.8,
+        5673.0
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position"
+      ]
+    },
+    {
+      "from_t": 5673.2,
+      "to_t": 5673.4,
+      "gap_s": 0.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 6,
+      "window_of_possible_change": [
+        5673.2,
+        5673.4
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5676.6,
+      "to_t": 5677.0,
+      "gap_s": 0.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5676.6,
+        5677.0
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Isolated team switch between receiving-team frames",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5677.2,
+      "to_t": 5678.0,
+      "gap_s": 0.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 5,
+      "window_of_possible_change": [
+        5677.2,
+        5678.0
+      ],
+      "screeningFlags": [
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5686.2,
+      "to_t": 5687.6,
+      "gap_s": 1.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5686.2,
+        5687.6
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5768.8,
+      "to_t": 5770.8,
+      "gap_s": 2.0,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5768.8,
+        5770.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Abrupt jump in detected ball position",
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5771.6,
+      "to_t": 5772.0,
+      "gap_s": 0.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5771.6,
+        5772.0
+      ],
+      "screeningFlags": [
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5774.8,
+      "to_t": 5775.2,
+      "gap_s": 0.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 18,
+      "window_of_possible_change": [
+        5774.8,
+        5775.2
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5781.4,
+      "to_t": 5781.8,
+      "gap_s": 0.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5781.4,
+        5781.8
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "One likely frame for the losing team"
+      ]
+    },
+    {
+      "from_t": 5782.2,
+      "to_t": 5783.4,
+      "gap_s": 1.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 6,
+      "window_of_possible_change": [
+        5782.2,
+        5783.4
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Isolated team switch between receiving-team frames"
+      ]
+    },
+    {
+      "from_t": 5786.8,
+      "to_t": 5787.4,
+      "gap_s": 0.6,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 20,
+      "window_of_possible_change": [
+        5786.8,
+        5787.4
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5792.8,
+      "to_t": 5793.0,
+      "gap_s": 0.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5792.8,
+        5793.0
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5797.0,
+      "to_t": 5798.4,
+      "gap_s": 1.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5797.0,
+        5798.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5800.6,
+      "to_t": 5803.4,
+      "gap_s": 2.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5800.6,
+        5803.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5806.0,
+      "to_t": 5807.2,
+      "gap_s": 1.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5806.0,
+        5807.2
+      ],
+      "screeningFlags": [
+        "Goalkeeper between team assignments"
+      ]
+    },
+    {
+      "from_t": 5807.4,
+      "to_t": 5808.0,
+      "gap_s": 0.6,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 5,
+      "window_of_possible_change": [
+        5807.4,
+        5808.0
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5810.2,
+      "to_t": 5811.0,
+      "gap_s": 0.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5810.2,
+        5811.0
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5814.2,
+      "to_t": 5816.8,
+      "gap_s": 2.6,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5814.2,
+        5816.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position",
+        "One likely frame for the losing team"
+      ]
+    },
+    {
+      "from_t": 5817.2,
+      "to_t": 5820.6,
+      "gap_s": 3.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 8,
+      "window_of_possible_change": [
+        5817.2,
+        5820.6
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5824.6,
+      "to_t": 5826.6,
+      "gap_s": 2.0,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 3,
+      "window_of_possible_change": [
+        5824.6,
+        5826.6
+      ],
+      "screeningFlags": [
+        "Long gap in team control"
+      ]
+    },
+    {
+      "from_t": 5829.4,
+      "to_t": 5830.0,
+      "gap_s": 0.6,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 11,
+      "window_of_possible_change": [
+        5829.4,
+        5830.0
+      ],
+      "screeningFlags": [
+        "One likely frame for the losing team"
+      ]
+    },
+    {
+      "from_t": 5834.8,
+      "to_t": 5836.0,
+      "gap_s": 1.2,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5834.8,
+        5836.0
+      ],
+      "screeningFlags": [
+        "One likely frame for the losing team",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5836.8,
+      "to_t": 5837.8,
+      "gap_s": 1.0,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 3,
+      "window_of_possible_change": [
+        5836.8,
+        5837.8
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position"
+      ]
+    },
+    {
+      "from_t": 5838.4,
+      "to_t": 5838.8,
+      "gap_s": 0.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5838.4,
+        5838.8
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5840.8,
+      "to_t": 5841.6,
+      "gap_s": 0.8,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5840.8,
+        5841.6
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5841.8,
+      "to_t": 5842.8,
+      "gap_s": 1.0,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 14,
+      "window_of_possible_change": [
+        5841.8,
+        5842.8
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5846.0,
+      "to_t": 5846.2,
+      "gap_s": 0.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5846.0,
+        5846.2
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5847.2,
+      "to_t": 5847.6,
+      "gap_s": 0.4,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5847.2,
+        5847.6
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5856.0,
+      "to_t": 5856.2,
+      "gap_s": 0.2,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5856.0,
+        5856.2
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5856.6,
+      "to_t": 5919.8,
+      "gap_s": 63.2,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 4,
+      "window_of_possible_change": [
+        5856.6,
+        5919.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5920.8,
+      "to_t": 5921.4,
+      "gap_s": 0.6,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 11,
+      "window_of_possible_change": [
+        5920.8,
+        5921.4
+      ],
+      "screeningFlags": [
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5945.8,
+      "to_t": 5948.4,
+      "gap_s": 2.6,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 3,
+      "window_of_possible_change": [
+        5945.8,
+        5948.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "One likely frame for the losing team"
+      ]
+    },
+    {
+      "from_t": 5948.8,
+      "to_t": 5949.4,
+      "gap_s": 0.6,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "likely",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5948.8,
+        5949.4
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 5950.8,
+      "to_t": 5958.4,
+      "gap_s": 7.6,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "likely",
+      "to_tier": "likely",
+      "new_side_run_length": 5,
+      "window_of_possible_change": [
+        5950.8,
+        5958.4
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Isolated team switch between receiving-team frames"
+      ]
+    },
+    {
+      "from_t": 5967.8,
+      "to_t": 5971.0,
+      "gap_s": 3.2,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5967.8,
+        5971.0
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples"
+      ]
+    },
+    {
+      "from_t": 5971.4,
+      "to_t": 5971.8,
+      "gap_s": 0.4,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5971.4,
+        5971.8
+      ],
+      "screeningFlags": [
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5972.0,
+      "to_t": 5984.8,
+      "gap_s": 12.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 2,
+      "window_of_possible_change": [
+        5972.0,
+        5984.8
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Goalkeeper between team assignments",
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 5998.0,
+      "to_t": 5999.0,
+      "gap_s": 1.0,
+      "from_side": "gor",
+      "to_side": "ban",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 6,
+      "window_of_possible_change": [
+        5998.0,
+        5999.0
+      ],
+      "screeningFlags": []
+    },
+    {
+      "from_t": 6000.2,
+      "to_t": 6001.0,
+      "gap_s": 0.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "likely",
+      "new_side_run_length": 23,
+      "window_of_possible_change": [
+        6000.2,
+        6001.0
+      ],
+      "screeningFlags": [
+        "Ball missing in three or more samples",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    },
+    {
+      "from_t": 6040.2,
+      "to_t": 6074.0,
+      "gap_s": 33.8,
+      "from_side": "ban",
+      "to_side": "gor",
+      "from_tier": "controlled",
+      "to_tier": "controlled",
+      "new_side_run_length": 6,
+      "window_of_possible_change": [
+        6040.2,
+        6074.0
+      ],
+      "screeningFlags": [
+        "Long gap in team control",
+        "Ball missing in three or more samples",
+        "Abrupt jump in detected ball position",
+        "Receiving team lacks two close strong ball detections"
+      ]
+    }
+  ],
+  "eventSuggestions": [
+    {
+      "id": "holdout-auto-pass-5623400",
+      "team": "gor",
+      "type": "pass",
+      "minute": "59",
+      "clip": 5620,
+      "sourceWindow": [
+        5623.4,
+        5624.0
+      ],
+      "evidence": "720p ball trajectory",
+      "reviewHint": "The tracked ball travels between two control points for the same team. Check that two different players made contact.",
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "holdout-auto-pass-5666200",
+      "team": "ban",
+      "type": "pass",
+      "minute": "59",
+      "clip": 5663,
+      "sourceWindow": [
+        5666.2,
+        5667.4
+      ],
+      "evidence": "720p ball trajectory",
+      "reviewHint": "The tracked ball travels between two control points for the same team. Check that two different players made contact.",
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "holdout-auto-pass-5789000",
+      "team": "gor",
+      "type": "pass",
+      "minute": "61",
+      "clip": 5786,
+      "sourceWindow": [
+        5789.0,
+        5790.6
+      ],
+      "evidence": "720p ball trajectory",
+      "reviewHint": "The tracked ball travels between two control points for the same team. Check that two different players made contact.",
+      "reviewStatus": "pending"
+    },
+    {
+      "id": "holdout-auto-pass-5791600",
+      "team": "gor",
+      "type": "pass",
+      "minute": "61",
+      "clip": 5788,
+      "sourceWindow": [
+        5791.6,
+        5792.4
+      ],
+      "evidence": "720p ball trajectory",
+      "reviewHint": "The tracked ball travels between two control points for the same team. Check that two different players made contact.",
+      "reviewStatus": "pending"
+    }
+  ],
+  "eventChecks": {
+    "pass": {
+      "examples": 3,
+      "matchedExamples": 0,
+      "suggestions": 4
+    },
+    "shot": {
+      "examples": 1,
+      "matchedExamples": 0,
+      "suggestions": 0
+    }
+  }
+}

@@ -16,11 +16,21 @@ From this folder in PowerShell:
 
     python -m http.server 8280 --bind 127.0.0.1 --directory .\kenya-match-centre\dist
 
-Open http://127.0.0.1:8280/?match=bandari and choose **Tagging studio → Review suggestions**. The **Confirmed**, **Rejected**, and **Inconclusive** tabs show the 16 adjudicated turnover clips. Three earlier shot and pass references are still pending. Select `bandari-analysis/hires/full720.mp4` under **Use the local full broadcast**, then choose **View clip** and **Show evidence frames**. The browser decodes timestamped frames from the local file. Selecting a frame or a timeline entry seeks to that point. The existing Nairobi fixture is at http://127.0.0.1:8280/ .
+Open http://127.0.0.1:8280/?match=bandari and choose **Review clips**. Select a clip on the left. Pending clips show a tag form below the player. Existing tags and export are under **Saved tags**. To use the same file that the model sees, open **Use local video** and select `bandari-analysis/hires/full720.mp4`. For timeline cues and still frames, open **Clip evidence** beneath the player. The Nairobi fixture is at http://127.0.0.1:8280/ .
+
+Open **Players** to find individual stats and their supporting clips. The counts cover saved tags with an identified player. An unidentified passer, shooter or player losing possession can contribute to team totals. Player attribution remains blank until there is an identified shirt or a manual tag. Saved passes can name the passer and receiver. Saved turnovers can name the player who lost the ball and the opponent who recovered it.
 
 Run `python bandari-analysis/build_dataset.py` from this folder after changing the candidate or reference data to regenerate `kenya-match-centre/dist/bandari.js`.
 
 The evidence timeline uses Ant Design X Vue's `ThoughtChain` component. Run `npm ci` and `npm run build` from `kenya-match-centre` after editing `evidence-timeline.mjs`. The compiled bundle is already included for the local preview. The evidence frames follow the timestamped frame extraction pattern in `claude-video`'s Watch tool.
+
+## Reproduce the 56:00–66:00 holdout
+
+From the handoff root, evaluate the saved 5 Hz control data against the frozen manual tags and rebuild the fixture. To redo inference from the video, run the first command. To reuse the checked-in sample, run the second command with `bandari-analysis/hires/holdout_5500_control.jsonl` in place of `control-5500.jsonl`. Use `--resume` for an interrupted scan of the same window.
+
+    python bandari-analysis/scan_720p.py bandari-analysis/hires/full720.mp4 5500 6100 control-5500.jsonl
+    python bandari-analysis/holdout.py bandari-analysis/hires/holdout_5500_manual.json control-5500.jsonl bandari-analysis/hires/holdout_5500_result.json
+    python bandari-analysis/build_dataset.py
 
 ## State at handoff
 

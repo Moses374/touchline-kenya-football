@@ -1,7 +1,7 @@
 {
   "auto-turnover-720p-d2-4977800-4979000": {"status":"rejected","notes":"The white challenger gets near the ball, but Bandari collects it back in the centre circle. No settled Gor possession before the recovery."},
   "auto-turnover-720p-d2-4979400-4980400": {"status":"rejected","notes":"Bandari lofts the ball from the centre circle. The white assignment is on the ball in flight, with no Gor control at that point."},
-  "auto-turnover-720p-d2-4981200-4981400": {"status":"confirmed","outcome":"intercepted","observedWindow":[4980.8,4981.4],"notes":"Gor Mahia No. 19 takes Bandari's lofted ball under pressure and carries away from two blue shirts."},
+  "auto-turnover-720p-d2-4981200-4981400": {"status":"confirmed","outcome":"intercepted","gainedBy":"Francis Afriyie","observedWindow":[4980.8,4981.4],"notes":"Gor Mahia No. 19 takes Bandari's lofted ball under pressure and carries away from two blue shirts."},
   "auto-turnover-720p-d2-4984200-4985000": {"status":"rejected","notes":"The same Gor attacker continues his dribble. The nearby Bandari defender never establishes control."},
   "auto-turnover-720p-pa-1375600-1379400": {"status":"rejected","notes":"The ball is stationary beside the goalkeeper before the restart. The later marking at midfield follows a player's feet while the ball remains by the keeper."},
   "auto-turnover-720p-pb-5353400-5353800": {"status":"rejected","notes":"A short midfield challenge sends the ball to another blue shirt. The white challenger does not bring the ball under control."},

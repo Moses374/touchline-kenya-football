@@ -25,10 +25,13 @@
       "team": "gor",
       "type": "shot",
       "outcome": "goal",
+      "player": "Francis Afriyie",
+      "confirmed": true,
+      "identityWindow": [5013, 5024],
       "minute": "48",
       "clip": 4982,
       "sourceWindow": [4986.4, 4987.8],
-      "reviewHint": "Gor Mahia shoots at the right-hand goal. The broadcast goes from 0–1 to 0–2 at about 1:23:15. Verify the shot location on the pitch before saving."
+      "reviewHint": "The score changes to 0–2. The broadcast shows No. 19 celebrating and names Francis Afriyie in the scorer graphic."
     }
   ]
 }

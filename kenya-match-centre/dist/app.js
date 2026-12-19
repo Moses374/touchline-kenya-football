@@ -6,7 +6,8 @@ const shortTeams = fixture.shortTeams ?? { nau: "Nairobi", tus: "Tusker" };
 const teamIds = Object.keys(teams);
 const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "Goal", on: "On target", off: "Off target", blocked: "Blocked", complete: "Complete", incomplete: "Incomplete", kept: "Held", parried: "Parried", yellow: "Yellow", red: "Red", tackle: "Tackle", interception: "Interception", foul: "Foul", corner: "Corner", offside: "Offside", turnover: "Turnover", won: "Won", lost: "Lost", recovered: "Recovered", deflected: "Deflected", committed: "Committed", wonFoul: "Won foul", awarded: "Awarded", dispossessed: "Dispossessed", miscontrol: "Miscontrol" };
 labels.intercepted = "Pass intercepted";
-const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted"] };
+labels.lostControl = "Control lost";
+const outcomes = { shot: ["goal", "on", "off", "blocked"], pass: ["complete", "incomplete"], save: ["kept", "parried"], card: ["yellow", "red"], tackle: ["won", "lost"], interception: ["recovered", "deflected"], foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted", "lostControl"] };
 const storageKey = isBandari ? "touchline-bandari-gor-v1" : "touchline-nairobi-tusker-2026-v1";
 const el = (id) => document.getElementById(id);
 const form = el("tag-form");
@@ -23,6 +24,7 @@ let proposalId = null;
 let activeId = events.find((event) => event.type === "shot" && event.outcome === "goal")?.id ?? events.find((event) => event.type === "shot")?.id;
 let selectedMapTeam = "all";
 let selectedPlayerTeam = "all";
+let selectedPlayerId;
 let editId = null;
 let previewPlaying = false;
 let studioPlayer;
@@ -96,16 +98,38 @@ function markActive(id) {
   renderMap();
   renderClips();
 }
-function showStudio(show) {
-  el("studio").hidden = !show;
-  el("centre").hidden = show;
-  for (const [id, selected] of [["centre-tab", !show], ["tag-tab", show]]) {
-    el(id).classList.toggle("selected", selected);
-    if (selected) el(id).setAttribute("aria-current", "page"); else el(id).removeAttribute("aria-current");
+function showWorkspace(view) {
+  const url = new URL(location.href);
+  if (view === "centre") url.searchParams.delete("view");
+  else url.searchParams.set("view", view === "studio" ? "review" : "players");
+  if (url.href !== location.href) history.replaceState(null, "", url);
+  el("match-result").hidden = view !== "centre";
+  for (const [panel, tab] of [["centre", "centre-tab"], ["studio", "tag-tab"], ["players", "players-tab"]]) {
+    const selected = panel === view;
+    el(panel).hidden = !selected;
+    el(tab).classList.toggle("selected", selected);
+    if (selected) el(tab).setAttribute("aria-current", "page"); else el(tab).removeAttribute("aria-current");
   }
-  if (show && !studioVideoRequested) loadStudioVideo(0);
-  if (!show && localStudioVideo) localStudioVideo.pause();
-  else if (!show && studioPlayerReady) studioPlayer.pauseVideo();
+  if (view !== "studio" && localStudioVideo) localStudioVideo.pause();
+  else if (view !== "studio" && studioPlayerReady) studioPlayer.pauseVideo();
+}
+
+function openClip(event, mode = "view") {
+  const focused = document.activeElement;
+  const moveFocus = el("centre").contains(focused) || el("players").contains(focused);
+  showWorkspace("studio");
+  selectedEvidence = event;
+  el("review-empty").hidden = true;
+  el("footage-panel").hidden = false;
+  el("action-status").textContent = "";
+  form.hidden = mode === "view";
+  if (!form.hidden) prepareForm(event, mode === "review");
+  else if (proposalId) prepareForm();
+  el("review-evidence").open = false;
+  renderEvidence();
+  loadStudioVideo(event?.clip ?? queuedStudioTime);
+  if (moveFocus) el("evidence-title").focus({preventScroll:true});
+  el("footage-panel").scrollIntoView({block:"nearest"});
 }
 
 function pitch() {
@@ -195,7 +219,7 @@ function playerStatus(message, ready = false) {
   studioPlayerReady = ready;
   el("capture-time").disabled = !ready;
   el("player-status").textContent = message;
-  el("show-evidence-frames").hidden = !(ready && localStudioVideo && selectedEvidence?.sourceWindow);
+  el("show-evidence-frames").hidden = !(ready && localStudioVideo && evidenceRange(selectedEvidence));
 }
 
 function loadStudioVideo(seconds) {
@@ -284,7 +308,7 @@ function useLocalStudioVideo(file) {
       return;
     }
     video.currentTime = queuedStudioTime;
-    playerStatus("Local match footage. Play or pause, then use its current time.", true);
+    playerStatus("Local match video loaded.", true);
   });
   video.addEventListener("error", () => {
     if (generation === studioPlayerGeneration) playerStatus("This file could not be played. Choose the full Bandari broadcast or open YouTube.");
@@ -304,16 +328,22 @@ function captureStudioTime() {
   el("form-status").textContent = "Captured " + fields.clip.value + ".";
 }
 
+function playerKey(team, name) {
+  return team + "|" + name.trim().toLocaleLowerCase("en");
+}
+
 function tally() {
   const players = new Map();
+  const roster = new Map((fixture.players ?? []).map((player) => [playerKey(player.team, player.name), player]));
   function get(team, name) {
-    const key = team + "|" + name.toLocaleLowerCase("en");
-    if (!players.has(key)) players.set(key,{team,name,shots:0,on:0,goals:0,assists:0,passes:0,complete:0,saves:0,cards:0,tackles:0,interceptions:0,fouls:0,turnovers:0});
+    const key = playerKey(team, name);
+    if (!players.has(key)) players.set(key,{key,team,name,number:roster.get(key)?.number,clips:[],shots:0,on:0,goals:0,assists:0,passes:0,complete:0,receptions:0,saves:0,cards:0,tackles:0,interceptions:0,fouls:0,turnovers:0,turnoversWon:0});
     return players.get(key);
   }
   for (const event of events) {
     if (event.player) {
       const row = get(event.team, event.player);
+      row.clips.push([event, labels[event.type]]);
       if (event.type === "shot") {
         row.shots++;
         if (event.outcome === "goal" || event.outcome === "on") row.on++;
@@ -328,7 +358,22 @@ function tally() {
       else if (event.type === "foul" && event.outcome === "committed") row.fouls++;
       else if (event.type === "turnover") row.turnovers++;
     }
-    if (event.type === "shot" && event.outcome === "goal" && event.assist) get(event.team,event.assist).assists++;
+    if (event.type === "shot" && event.outcome === "goal" && event.assist) {
+      const player = get(event.team,event.assist);
+      player.assists++;
+      player.clips.push([event, "Assist"]);
+    }
+    const recovered = event.gainedBy ?? fixture.reviews?.[event.id]?.gainedBy;
+    if (event.type === "turnover" && event.toTeam && recovered) {
+      const player = get(event.toTeam,recovered);
+      player.turnoversWon++;
+      player.clips.push([event,"Turnover won"]);
+    }
+    if (event.type === "pass" && event.outcome === "complete" && event.receiver) {
+      const player = get(event.team,event.receiver);
+      player.receptions++;
+      player.clips.push([event,"Pass received"]);
+    }
   }
   return [...players.values()].sort((a,b) => b.goals-a.goals || b.assists-a.assists || b.shots-a.shots || a.name.localeCompare(b.name));
 }
@@ -336,17 +381,32 @@ function renderPlayers() {
   const rows = tally();
   filters(el("player-filters"), selectedPlayerTeam, (team) => { selectedPlayerTeam = team; renderPlayers(); });
   el("player-names").replaceChildren(...rows.filter((row) => row.team === fields.team.value).map(({name}) => h("option", {value:name})));
+  el("opponent-names").replaceChildren(...rows.filter((row) => row.team !== fields.team.value).map(({name}) => h("option", {value:name})));
   const filtered = rows.filter((row) => selectedPlayerTeam === "all" || row.team === selectedPlayerTeam);
-  const body = filtered.map((row) => {
-    const firstShot = shotEvents().find((event) => event.team === row.team && event.player.toLowerCase() === row.name.toLowerCase())
-      || sorted(events).find((event) => event.type === "shot" && event.team === row.team && event.player.toLowerCase() === row.name.toLowerCase());
-    const name = firstShot ? h("button", {type:"button", onclick:() => {
-      selectedMapTeam = "all"; markActive(firstShot.id); el("shot-map").scrollIntoView({block:"nearest"});
-    }}, row.name) : row.name;
-    return h("tr", {}, h("td", {},name,h("small",{},shortTeams[row.team])),
-      ...[row.shots,row.on,row.goals,row.assists,row.passes ? row.complete+"/"+row.passes : "—",row.saves,row.cards,row.tackles,row.interceptions,row.fouls,row.turnovers].map((value) => h("td",{},String(value))));
-  });
-  el("player-rows").replaceChildren(...(body.length ? body : [h("tr", {}, h("td", {colspan:"12", class:"empty"}, "No identified players in this sample."))]));
+  const active = filtered.find((row) => row.key === selectedPlayerId) ?? filtered[0];
+  selectedPlayerId = active?.key;
+  const unknown = events.filter((event) => !event.player && !event.assist && !event.receiver && !event.gainedBy && !fixture.reviews?.[event.id]?.gainedBy).length;
+  el("player-coverage").textContent = `Saved clips only · ${events.length - unknown} with an identified player · ${unknown} unassigned`;
+  el("player-rows").replaceChildren(...filtered.map((row) => h("button",{
+    type:"button", class:"player-choice", "aria-pressed":String(row === active), onclick:() => {
+      selectedPlayerId = row.key;
+      renderPlayers();
+      el("player-rows").querySelector('[aria-pressed="true"]')?.focus();
+    }
+  },h("strong",{},row.name),h("small",{},shortTeams[row.team] + (row.number ? " · No. " + row.number : "")))));
+  const profile = el("player-profile");
+  if (!active) {
+    profile.replaceChildren(h("p",{class:"empty"},"No saved clips identify a player for this team."));
+    return;
+  }
+  const metrics = [["Goals",active.goals],["Shots on target",active.shots ? `${active.on}/${active.shots}` : "—"],
+    ["Passes completed",active.passes ? `${active.complete}/${active.passes}` : "—"],["Turnovers lost",active.turnovers]];
+  const other = [["Turnovers won",active.turnoversWon],["Passes received",active.receptions],["Assists",active.assists],["Saves",active.saves],["Tackles won",active.tackles],["Interceptions",active.interceptions],["Fouls",active.fouls],["Cards",active.cards]].filter(([,count]) => count);
+  profile.replaceChildren(h("h3",{},active.name),h("p",{},teams[active.team] + (active.number ? " · No. " + active.number : "")),
+    h("dl",{class:"profile-metrics"},...[...metrics,...other].map(([title,value]) => h("div",{},h("dt",{},title),h("dd",{},String(value))))),
+    h("h4",{},"Tagged clips"),
+    h("div",{class:"profile-clips"},...active.clips.sort(([a],[b]) => order(a) - order(b) || a.clip - b.clip).map(([event, role]) =>
+      h("button",{type:"button",class:"player-clip",onclick:() => openClip(event)},h("span",{},event.minute + "′"),role + " · " + labels[event.outcome],h("span",{},"Play")))));
 }
 function renderSummary() {
   const shots = events.filter((event) => event.type === "shot");
@@ -367,7 +427,9 @@ function syncFields(preferred) {
   if (outcomes[type].includes(value)) fields.outcome.value = value;
   el("location-fields").hidden = type !== "shot";
   el("assist-field").hidden = type !== "shot" || fields.outcome.value !== "goal";
-  fields.x.required = fields.y.required = type === "shot";
+  el("receiver-field").hidden = type !== "pass" || fields.outcome.value !== "complete";
+  el("recovery-field").hidden = type !== "turnover";
+  fields.x.required = fields.y.required = false;
   renderDraftPitch();
 }
 function prepareForm(event, reviewing = false) {
@@ -379,20 +441,24 @@ function prepareForm(event, reviewing = false) {
   el("delete-tag").hidden = !event || reviewing;
   el("dismiss-proposal").hidden = !reviewing;
   el("form-status").textContent = reviewing ? "Verify the clip and complete the tag before saving." : "";
+  el("tag-timing").open = !event?.minute || !Number.isFinite(event?.clip);
+  el("location-fields").open = false;
+  el("tag-notes").open = false;
   if (event) {
-    for (const key of ["team","type","minute","player","assist","x","y","notes"]) fields[key].value = event[key] ?? "";
+    for (const key of ["team","type","minute","player","assist","receiver","gainedBy","x","y","notes"]) fields[key].value = event[key] ?? "";
+    if (event.gainedBy == null) fields.gainedBy.value = fixture.reviews?.[event.id]?.gainedBy ?? "";
     fields.clip.value = clock(event.clip);
   }
   syncFields(event?.outcome ?? (reviewing ? "" : undefined));
   renderPlayers();
 }
 function renderLog() {
-  el("event-count").textContent = events.length + (events.length === 1 ? " tagged event" : " tagged events");
+  el("event-count").textContent = String(events.length);
   el("event-log").replaceChildren(...sorted(events).map((event) => h("div",{class:"event-row"},
     h("span",{class:"minute"},event.minute ? event.minute+"′" : clock(event.clip)),
     h("div",{},playerName(event),h("small",{},labels[event.type] + " · " + labels[event.outcome] + " · " + clock(event.clip))),
     h("button",{class:"secondary",type:"button", onclick:() => {
-      prepareForm(event); loadStudioVideo(event.clip); el("form-title").scrollIntoView({block:"nearest"});
+      openClip(event, "edit");
     }},"Edit"))));
   if (!events.length) el("event-log").append(h("p",{class:"empty"},"No events yet."));
 }
@@ -402,20 +468,26 @@ function reviewState(event) {
     dismissed.has(event.id) ? "rejected" : fixture.reviews?.[event.id]?.status ?? "pending";
 }
 
+function evidenceRange(event) {
+  return fixture.reviews?.[event?.id]?.observedWindow ?? event?.observedWindow ?? event?.sourceWindow;
+}
+
 function renderEvidence() {
   const panel = el("review-evidence");
   const event = selectedEvidence;
   panel.hidden = !event;
+  el("evidence-status").hidden = !event;
+  if (!event) el("evidence-title").textContent = "Match footage";
   if (!event) return;
   if (frameEvidenceId !== event.id) {
     el("evidence-frames").replaceChildren();
     el("frame-status").textContent = "";
   }
-  el("show-evidence-frames").hidden = !(localStudioVideo && studioPlayerReady && event.sourceWindow);
+  el("show-evidence-frames").hidden = !(localStudioVideo && studioPlayerReady && evidenceRange(event));
   const status = reviewState(event);
   const reviewed = fixture.reviews?.[event.id];
   const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
-  el("evidence-title").textContent = labels[event.type] + " · " + teams[event.team] + direction;
+  el("evidence-title").textContent = labels[event.type] + " · " + (event.player || teams[event.team] + direction);
   const badge = el("evidence-status");
   badge.dataset.status = status;
   badge.textContent = reviewLabels[status];
@@ -426,7 +498,9 @@ function renderEvidence() {
     const [start, end] = event.sourceWindow;
     moments.push(["Evidence starts", start], ["Evidence ends", end]);
   } else if (Number.isFinite(event.at)) moments.push(["Suggested moment", event.at]);
-  if (reviewed?.observedWindow) moments.push(["Reviewed change", reviewed.observedWindow[0]]);
+  const observedWindow = reviewed?.observedWindow ?? event.observedWindow;
+  if (observedWindow) moments.push(["Reviewed moment", observedWindow[0]]);
+  if (event.identityWindow) moments.push(["Player identification", event.identityWindow[0]]);
   const timeline = el("evidence-timeline");
   const cues = moments.sort((a,b) => a[1] - b[1]).map(([label, time]) => ({label, time, clock:evidenceClock(time)}));
   if (window.renderTouchlineTimeline) window.renderTouchlineTimeline(timeline, cues, loadStudioVideo);
@@ -435,7 +509,8 @@ function renderEvidence() {
 
 async function showEvidenceFrames() {
   const event = selectedEvidence;
-  if (!studioPlayerReady || !localStudioVideo || !event?.sourceWindow) return;
+  const range = evidenceRange(event);
+  if (!studioPlayerReady || !localStudioVideo || !range) return;
   const player = localStudioVideo;
   const button = el("show-evidence-frames");
   const frameStatus = el("frame-status");
@@ -444,7 +519,7 @@ async function showEvidenceFrames() {
   button.disabled = true;
   frameStatus.textContent = "Reading frames from the local broadcast…";
   try {
-    const [start,end] = fixture.reviews?.[event.id]?.observedWindow ?? event.sourceWindow;
+    const [start,end] = range;
     const times = [...new Set([Math.max(0, start - 0.4), start, end])];
     const frames = [];
     const waitFor = (name, action) => new Promise((resolve, reject) => {
@@ -498,25 +573,15 @@ function renderReview() {
   }, label, h("span", {}, String(counts[key])))));
   const filtered = fixture.suggestions.filter((event) => reviewState(event) === reviewView && (filter === "all" || event.type === filter));
   if (reviewView === "pending") filtered.sort((a,b) => Number(Boolean(a.screeningFlags?.length)) - Number(Boolean(b.screeningFlags?.length)) || a.clip - b.clip);
-  el("review-count").textContent = "Model candidates and footage reviews";
+  el("review-count").textContent = counts.pending ? `${counts.pending} to review` : "Queue complete";
   el("review-list").replaceChildren(...filtered.map((event) => {
     const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
-    const detail = h("div",{},labels[event.type] + " · " + teams[event.team] + direction);
-    if (event.sourceWindow) {
-      detail.append(h("small",{},event.sourceWindow.map(evidenceClock).join("–") + " in video · " + event.evidence));
-    }
-    const note = fixture.reviews?.[event.id]?.notes ?? event.reviewHint ?? event.notes;
-    if (note) detail.append(h("small",{},note));
     const pending = reviewView === "pending";
-    return h("div",{class:"event-row"}, h("span",{class:"minute"},clock(event.clip)), detail,
-      h("button",{class:"secondary",type:"button",onclick:() => {
-        selectedEvidence = event;
-        if (pending) prepareForm(event,true);
-        else if (proposalId) prepareForm();
-        renderEvidence();
-        loadStudioVideo(event.clip);
-        el("review-evidence").scrollIntoView({block:"nearest"});
-      }},pending ? "Review" : "View clip"));
+    return h("button",{class:"review-choice",type:"button", "aria-pressed":String(selectedEvidence?.id === event.id),onclick:() => {
+      openClip(event,pending ? "review" : "view");
+      for (const button of el("review-list").querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.clip === event.id));
+    }, "data-clip":event.id}, h("span",{class:"minute"},event.minute ? event.minute + "′" : clock(event.clip)),
+    h("span",{},h("strong",{},labels[event.type]),h("small",{},teams[event.team] + direction)),h("span",{class:"choice-arrow", "aria-hidden":"true"},"›"));
   }));
   if (!filtered.length) el("review-list").append(h("p",{class:"empty"},"No clips in this view."));
   renderEvidence();
@@ -526,7 +591,8 @@ function renderFixture() {
   if (!isBandari) return;
   el("local-footage").hidden = false;
   document.title = "Touchline · Bandari vs Gor Mahia";
-  el("fixture-switch").textContent = "Nairobi vs Tusker";
+  el("fixture-switch").textContent = "Switch match";
+  el("fixture-switch").title = "Switch to Nairobi United vs Tusker";
   el("fixture-switch").href = "?match=nairobi";
   el("source-coverage").href = clipUrl(0);
   el("fixture-reference").href = fixture.reference;
@@ -540,7 +606,7 @@ function renderFixture() {
   el("match-venue").textContent = "Mbaraki Sports Club · Mombasa";
   el("match-coverage").textContent = fixture.coverage;
   el("source-label").textContent = fixture.sourceLabel;
-  el("analysis-context").textContent = "Review automated suggestions against the video. Player totals and the shot map use saved tags.";
+  el("analysis-context").textContent = "Explore saved events or review clips from the broadcast.";
   el("directions").textContent = "Normalize attacking directions: Bandari right, Gor Mahia left.";
   fields.team.replaceChildren(...Object.entries(teams).map(([id,name]) => h("option",{value:id},name)));
   if (!fixture.automatic) return;
@@ -551,12 +617,24 @@ function renderFixture() {
   const metrics = [
     ["Bandari · Gor possession", shares],
     ["Uniform scan · classifiable samples", stats.classified + " / " + stats.total],
-    ["Team-change candidates · higher priority", stats.turnovers + " · " + stats.supportedTurnovers]
+    ["Earlier windows · candidates / prioritized", stats.turnovers + " / " + stats.supportedTurnovers]
   ];
+  if (stats.holdout) {
+    const { evaluation, eventChecks } = stats.holdout;
+    const evidence = fixture.events.filter((event) => event.id.startsWith("manual-holdout-t"));
+    el("holdout-results").replaceChildren(h("section", {class:"holdout-report"},
+      h("h3",{},"Turnover benchmark · 56:00–66:00"),
+      h("p",{},`The full list matched ${evaluation.all.matched} of ${evaluation.manualCount} manual tags across ${evaluation.all.candidates} candidates. The priority list matched ${evaluation.prioritized.matched} across ${evaluation.prioritized.candidates} candidates.`),
+      h("p",{},`The first pass model proposed ${eventChecks.pass.suggestions} clips. ${eventChecks.pass.matchedExamples} of ${eventChecks.pass.examples} reference passes matched. The shot model proposed ${eventChecks.shot.suggestions} clips.`),
+      h("div",{class:"profile-clips"},...evidence.map((event) => {
+        const matched = evaluation.all.matches.some((match) => event.id === "manual-holdout-" + match.manualId);
+        return h("button",{type:"button",class:"player-clip",onclick:() => openClip(event)}, h("span",{},event.minute + "′"),
+          shortTeams[event.team] + " → " + shortTeams[event.toTeam], h("span",{},matched ? "Matched · Play" : "Missed · Play"));
+      }))));
+  }
   if (dense) metrics.push(["720p review windows · classifiable samples", dense.classified + " / " + dense.total + " across " + dense.windows + " windows at " + dense.samplingHz + " Hz"]);
   panel.hidden = false;
-  panel.replaceChildren(h("div",{class:"panel-top"},h("div",{},h("h3",{},"Automatic pass"),
-      h("p",{},stats.method))),
+  el("automatic-results").replaceChildren(h("p",{class:"method"},stats.method),
     h("div",{class:"metrics auto-metrics"},...metrics.map(([label,value]) => h("div",{class:"metric"},h("span",{},label),h("strong",{},String(value))))));
 }
 function render() {
@@ -569,6 +647,7 @@ form.addEventListener("submit", (submit) => {
   const [minutes,seconds] = fields.clip.value.split(":").map(Number);
   const clip = minutes*60+seconds;
   if (clip >= fixture.duration) {
+    el("tag-timing").open = true;
     fields.clip.setCustomValidity("Enter a time inside the source video."); fields.clip.reportValidity(); return;
   }
   const original = proposalId ? fixture.suggestions.find((item) => item.id === proposalId) : events.find((item) => item.id === editId);
@@ -585,21 +664,48 @@ form.addEventListener("submit", (submit) => {
     event.evidence = original.evidence;
   }
   if (original?.observedWindow) event.observedWindow = original.observedWindow;
-  if (original?.toTeam && event.team === original.team && event.type === "turnover") event.toTeam = original.toTeam;
-  if (event.type === "shot") { event.x = fields.x.valueAsNumber; event.y = fields.y.valueAsNumber; }
+  if (original?.identityWindow) event.identityWindow = original.identityWindow;
+  if (event.type === "turnover") {
+    event.toTeam = teamIds.find((id) => id !== event.team);
+    event.gainedBy = fields.gainedBy.value.trim();
+  }
+  if (!el("receiver-field").hidden && fields.receiver.value.trim()) {
+    event.receiver = fields.receiver.value.trim();
+    if (event.player && playerKey(event.team,event.player) === playerKey(event.team,event.receiver)) {
+      el("form-status").textContent = "Choose a different player for the pass receiver.";
+      return;
+    }
+  }
+  if (event.type === "shot") {
+    const [x,y] = [fields.x.valueAsNumber,fields.y.valueAsNumber];
+    if (Number.isFinite(x) !== Number.isFinite(y)) {
+      el("location-fields").open = true;
+      el("form-status").textContent = "Add both shot coordinates or leave both blank.";
+      return;
+    }
+    if (Number.isFinite(x)) Object.assign(event,{x,y});
+  }
   events = [...events.filter((other) => other.id !== event.id), event];
   if (event.type === "shot") { selectedMapTeam = "all"; activeId = event.id; previewPlaying = false; }
-  storeEvents(); prepareForm(event); render();
-  el("form-status").textContent = storageWorking ? "Tag saved." : "Tag saved for this session. Export to keep it.";
+  storeEvents();
+  selectedEvidence = event;
+  prepareForm(event);
+  form.hidden = true;
+  render();
+  el("action-status").textContent = storageWorking ? "Tag saved." : "Tag saved for this session. Export to keep it.";
 });
+form.addEventListener("invalid", (event) => {
+  if (event.target.closest("details")) event.target.closest("details").open = true;
+}, true);
 fields.clip.addEventListener("input", () => fields.clip.setCustomValidity(""));
 fields.type.addEventListener("change", () => syncFields());
 fields.outcome.addEventListener("change", () => syncFields());
-fields.team.addEventListener("change", () => { renderPlayers(); renderDraftPitch(); });
+fields.team.addEventListener("change", () => { fields.gainedBy.value = ""; renderPlayers(); renderDraftPitch(); });
 for (const key of ["x","y"]) fields[key].addEventListener("input", renderDraftPitch);
-el("centre-tab").addEventListener("click", () => showStudio(false));
-el("tag-tab").addEventListener("click", () => showStudio(true));
-document.querySelector("[data-studio]").addEventListener("click", () => { showStudio(true); prepareForm(); });
+el("centre-tab").addEventListener("click", () => showWorkspace("centre"));
+el("tag-tab").addEventListener("click", () => showWorkspace("studio"));
+el("players-tab").addEventListener("click", () => showWorkspace("players"));
+document.querySelector("[data-studio]").addEventListener("click", () => showWorkspace("studio"));
 el("capture-time").addEventListener("click", captureStudioTime);
 el("local-video").addEventListener("change", (change) => useLocalStudioVideo(change.target.files[0]));
 el("review-filter").addEventListener("change", renderReview);
@@ -608,13 +714,14 @@ el("dismiss-proposal").addEventListener("click", () => {
   if (!proposalId) return;
   dismissed.add(proposalId);
   try { localStorage.setItem(storageKey + "-dismissed",JSON.stringify([...dismissed])); } catch {}
-  prepareForm(); renderReview();
+  prepareForm(); form.hidden = true; renderReview();
+  el("action-status").textContent = "Suggestion rejected.";
 });
-el("new-tag").addEventListener("click", () => prepareForm());
+el("new-tag").addEventListener("click", () => openClip(undefined,"edit"));
 el("delete-tag").addEventListener("click", () => {
   if (editId && window.confirm("Delete this tag?")) {
-    events = events.filter((event) => event.id !== editId); storeEvents(); prepareForm(); render();
-    el("form-status").textContent = storageWorking ? "Tag deleted." : "Tag deleted for this session.";
+    events = events.filter((event) => event.id !== editId); storeEvents(); prepareForm(); form.hidden = true; render();
+    el("action-status").textContent = storageWorking ? "Tag deleted." : "Tag deleted for this session.";
   }
 });
 el("export").addEventListener("click", () => {
@@ -626,4 +733,7 @@ el("export").addEventListener("click", () => {
 renderFixture();
 prepareForm();
 render();
+const initialView = new URLSearchParams(location.search).get("view");
+if (initialView === "players") showWorkspace("players");
+if (initialView === "review") showWorkspace("studio");
 

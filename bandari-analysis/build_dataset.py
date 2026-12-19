@@ -14,6 +14,9 @@ FULL_KEYS = {"half1","half2"}
 TURNOVER_FILE = root / "hires" / "turnover_candidates.json"
 TURNOVER_REVIEWS = root / "hires" / "turnover_reviews.json"
 REFERENCE_FILE = root / "hires" / "review_reference.json"
+HOLDOUT_MANUAL = root / "hires" / "holdout_5500_manual.json"
+HOLDOUT_RESULT = root / "hires" / "holdout_5500_result.json"
+HOLDOUT_REVIEWS = root / "hires" / "holdout_5500_reviews.json"
 
 def read(name):
     path=root/(name+".jsonl")
@@ -108,6 +111,7 @@ def reviewed_turnovers(suggestions):
             "minute": match_minute(end), "clip": min(candidate["clip"], math.floor(start) - 3),
             "sourceWindow": candidate["sourceWindow"], "observedWindow": [start, end],
             "outcome": review["outcome"], "notes": review["notes"],
+            **({"gainedBy": review["gainedBy"]} if review.get("gainedBy") else {}),
             "source": "reviewed suggestion", "evidence": "Manual 720p footage review"
         })
     return events, reviews
@@ -118,6 +122,41 @@ def reference_suggestions():
         return []
     events = json.loads(REFERENCE_FILE.read_text(encoding="utf-8"))["events"]
     return [event | {"evidence": "Manual footage reference", "reviewStatus": "pending"} for event in events]
+
+
+def holdout_tags():
+    if not HOLDOUT_MANUAL.is_file():
+        return []
+    manual = json.loads(HOLDOUT_MANUAL.read_text(encoding="utf-8"))
+    tagged = [
+        {"id": f"manual-holdout-{event['id']}", "team": event["from"], "toTeam": event["to"],
+         "type": "turnover", "outcome": "lostControl", "notes": event["notes"], "observedWindow": event["window"]}
+        for event in manual["turnovers"]
+    ]
+    for index, event in enumerate(manual["eventExamples"], 1):
+        tagged.append({key: value for key, value in event.items() if key not in ("window", "number")} | {
+            "id": f"manual-holdout-example-{index}", "observedWindow": event["window"]
+        })
+    return [event | {"minute": match_minute(event["observedWindow"][0]),
+                     "clip": math.floor(event["observedWindow"][0]) - 3,
+                     "source": "manual", "evidence": "Manual 720p holdout review"} for event in tagged]
+
+
+def holdout_suggestions(result):
+    reviewed = json.loads(HOLDOUT_REVIEWS.read_text(encoding="utf-8")) if HOLDOUT_REVIEWS.is_file() else {}
+    suggest = list(result.get("eventSuggestions", []))
+    for candidate in result.get("turnoverCandidates", []):
+        if candidate["screeningFlags"]:
+            continue
+        start, end = candidate["window_of_possible_change"]
+        suggest.append({
+            "id": f"holdout-turnover-{round(start * 1000)}-{round(end * 1000)}",
+            "type": "turnover", "team": candidate["from_side"], "toTeam": candidate["to_side"],
+            "minute": match_minute(end), "clip": math.floor(start) - 3, "sourceWindow": [start, end],
+            "evidence": "720p holdout priority screen", "reviewStatus": "pending"
+        })
+    review = {item["id"]: reviewed[item["id"]] for item in suggest if item["id"] in reviewed}
+    return suggest, review
 
 def emit(events, kind, team_id, moment, outcome, notes, evidence, lead):
     events.append({
@@ -202,21 +241,34 @@ def build():
         # Use the 720p team-control windows in preference to the sparse turnover heuristic.
         proposed = [event for event in proposed if event["type"] != "turnover"]
     events = sorted([*compact(proposed), *turnovers, *reference_suggestions()], key=lambda event: event["clip"])
+    earlier_turnover_count = sum(event["type"] == "turnover" for event in events)
     confirmed, reviews = reviewed_turnovers(events)
+    confirmed_references = [event for event in events if event.get("confirmed")]
+    for event in confirmed_references:
+        reviews[event["id"]] = {"status":"confirmed", "notes":event["reviewHint"]}
+        confirmed.append({key: value for key, value in event.items() if key not in ("reviewStatus", "confirmed", "reviewHint")} |
+                         {"notes":event["reviewHint"], "source":"reviewed suggestion"})
+    holdout = json.loads(HOLDOUT_RESULT.read_text(encoding="utf-8")) if HOLDOUT_RESULT.is_file() else {}
+    holdout_clips, holdout_reviews = holdout_suggestions(holdout)
+    events = sorted([*events, *holdout_clips], key=lambda event: event["clip"])
+    reviews.update(holdout_reviews)
     meta={
         "teams":{"ban":"Bandari FC","gor":"Gor Mahia"},"shortTeams":{"ban":"Bandari","gor":"Gor"},
         "name":"Bandari FC 0–2 Gor Mahia · 24 November 2019","video":"nX0OPcMymaA","duration":7848,
         "coverage":"Automatic sample","sourceLabel":"Kenyan Premier League full broadcast",
         "reference":"https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
-        "events":confirmed,"suggestions":events,"reviews":reviews,
+        "events":[*confirmed,*holdout_tags()],"suggestions":events,"reviews":reviews,
+        "players":[{"team":"gor","name":"Francis Afriyie","number":19}, {"team":"ban","name":"Wadri","number":24}],
         "automatic":{"possession":possession,"classifiedShare":round(classified/max(len(full),1),3),"samplingSeconds":4,"classified":classified,"total":len(full),
-          "turnovers":sum(e["type"]=="turnover" for e in events),
+          "turnovers":earlier_turnover_count,
           "supportedTurnovers":sum(not e["screeningFlags"] for e in turnovers),
           "states":dict(counts),"coverageByWindow":coverage,
           "method":"Team control among classifiable samples only. Both halves sampled every four seconds, with denser windows for event suggestions. Stoppages and camera cuts can still affect the estimate."},
     }
     if dense_coverage is not None:
         meta["automatic"]["denseControl"] = dense_coverage
+    if holdout:
+        meta["automatic"]["holdout"] = {key: holdout[key] for key in ("sourceWindow", "samplingHz", "sampleCount", "evaluation", "eventChecks", "attributedSamples")}
     if len(full)<1000:
         meta["automatic"]["method"]="Partial scan across the broadcast. Team control among classifiable samples only. Stoppages and camera cuts can affect the estimate."
     return meta

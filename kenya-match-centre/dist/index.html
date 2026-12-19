@@ -15,12 +15,12 @@
 <header class="mast">
   <div class="shell mast-inner">
     <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Touchline</div>
-    <nav aria-label="Workspace"><button id="centre-tab" class="nav-item selected" aria-current="page">Match centre</button><button id="tag-tab" class="nav-item">Tagging studio</button></nav>
-    <a id="fixture-switch" class="source" href="?match=bandari">Bandari vs Gor Mahia</a><a id="source-coverage" class="source source-video" href="https://www.youtube.com/watch?v=VxkpR7Duqg8" target="_blank" rel="noopener">Source footage</a>
+    <nav aria-label="Workspace"><button id="centre-tab" class="nav-item selected" aria-current="page">Overview</button><button id="tag-tab" class="nav-item">Review clips</button><button id="players-tab" class="nav-item">Players</button></nav>
+    <a id="fixture-switch" class="source" href="?match=bandari">Switch match</a>
   </div>
 </header>
 <main class="shell">
-  <section class="hero" aria-label="Match result">
+  <section class="hero" id="match-result" aria-label="Match result">
     <div class="match-meta"><span>KENYAN PREMIER LEAGUE</span><span class="dot"></span><span id="match-date">2 DEC 2026</span></div>
     <div class="scoreboard">
       <div class="team home"><span class="tile home-tile" aria-hidden="true" id="home-code">NU</span><h1 id="home-name">Nairobi United</h1></div>
@@ -30,9 +30,13 @@
     <div class="hero-footer"><span id="match-venue">Nairobi, Kenya</span><span class="coverage"><i></i><span id="match-coverage">Highlights sample</span></span></div>
   </section>
   <section id="centre">
-    <div class="section-title"><div><h2>Match analysis</h2><p id="analysis-context">Player totals reflect tagged highlights. Shot locations are estimated from video.</p></div><button class="primary" data-studio>Tag an event</button></div>
-    <section id="automatic" class="panel automatic" hidden></section>
+    <section class="overview-entry" aria-labelledby="analysis-title">
+      <div><h2 id="analysis-title">Match overview</h2><p id="analysis-context">Explore the tagged highlights or review the match footage.</p></div>
+      <button class="primary" data-studio>Review clips</button>
+    </section>
     <section id="metrics" class="metrics" aria-label="Tagged event summary"></section>
+    <details class="panel overview-detail">
+      <summary>Shot map and clips</summary>
     <div class="analysis">
       <section class="panel map-panel">
         <div class="panel-top"><div><h3>Shot map</h3><p>Select a marker to preview the clip.</p></div><div id="map-filters" class="switch" role="group" aria-label="Filter shot map"></div></div>
@@ -44,43 +48,63 @@
         <div id="clip-detail"></div><div id="clip-list" class="clip-list" aria-label="Shot clips"></div>
       </section>
     </div>
-    <section class="panel player-panel">
-      <div class="panel-top"><div><h3>Player stats</h3><p>Players identified in tagged events</p></div><div id="player-filters" class="switch" role="group" aria-label="Filter player stats"></div></div>
-      <div class="table-wrap"><table><thead><tr><th scope="col">Player</th><th scope="col">Shots</th><th scope="col">On target</th><th scope="col">Goals</th><th scope="col">Assists</th><th scope="col">Passes</th><th scope="col">Saves</th><th scope="col">Cards</th><th scope="col">Tackles</th><th scope="col">Interceptions</th><th scope="col">Fouls</th><th scope="col">Turnovers</th></tr></thead><tbody id="player-rows"></tbody></table></div>
-    </section>
+    </details>
+    <details class="panel overview-detail" id="automatic" hidden><summary>Detector results</summary><div id="holdout-results"></div><div id="automatic-results"></div></details>
+  </section>
+  <section id="players" hidden>
+    <div class="section-title"><div><h2>Players</h2><p id="player-coverage"></p></div></div>
+    <div class="player-workspace">
+      <section class="panel player-directory" aria-label="Identified players">
+        <div id="player-filters" class="switch" role="group" aria-label="Filter players by team"></div>
+        <div id="player-rows"></div>
+      </section>
+      <section class="panel player-profile" id="player-profile" aria-live="polite"></section>
+    </div>
   </section>
   <section id="studio" hidden>
-    <div class="section-title"><div><h2>Tagging studio</h2><p>Log a match moment against the source video. Changes are saved in this browser.</p></div><button id="export" class="secondary">Export events (JSON)</button></div>
+    <div class="section-title"><div><h2>Review clips</h2><p>Choose a clip, then save or reject the suggested event.</p></div><button class="secondary" id="new-tag" type="button">Tag an event</button></div>
     <div class="studio-grid">
-      <section class="panel"><div class="panel-top"><div><h3>Match footage</h3><p>Play or scrub the video, then capture the clip start.</p></div></div><div id="studio-video" class="studio-video"></div><p class="capture-status" id="player-status" role="status"></p>
-      <div class="capture-status" id="local-footage" hidden><label>Use the local full broadcast <input type="file" id="local-video" accept="video/mp4,video/webm"></label></div>
-      <section class="review-evidence" id="review-evidence" aria-labelledby="evidence-title" hidden>
-        <div class="evidence-heading"><h3 id="evidence-title"></h3><span class="review-status" id="evidence-status"></span></div>
+      <aside class="panel review-queue">
+        <div id="review" hidden><div class="panel-top"><div><h3>Clips</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter clips by event"><option value="all">All events</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div class="review-tabs" id="review-tabs" aria-label="Review status" role="group"></div><div id="review-list" class="event-log review-list"></div></div>
+        <details class="saved-tags" id="saved-tags"><summary>Saved tags <span id="event-count"></span></summary><div id="event-log" class="event-log"></div><button id="export" class="secondary" type="button">Export JSON</button></details>
+      </aside>
+      <div class="review-workspace">
+      <p id="action-status" class="action-status" role="status"></p>
+      <div class="panel review-empty" id="review-empty"><h3>Choose a clip</h3><p>Select a clip from the list to watch it here, or use Tag an event to add one.</p></div>
+      <section class="panel footage-panel" id="footage-panel" aria-label="Clip player" hidden>
+        <div id="clip-heading" class="panel-top"><div><h3 id="evidence-title" tabindex="-1">Match footage</h3></div><span class="review-status" id="evidence-status" hidden></span></div>
+        <div id="studio-video" class="studio-video"></div><p class="capture-status" id="player-status" role="status"></p>
+        <details class="footage-source" id="local-footage" hidden><summary>Use local video</summary><label>Full match video <input type="file" id="local-video" accept="video/mp4,video/webm"></label></details>
+        <details class="review-evidence" id="review-evidence" hidden>
+        <summary>Clip evidence</summary>
         <p id="evidence-note"></p><ul id="evidence-flags"></ul>
         <div id="evidence-timeline" aria-label="Video evidence timestamps"></div>
         <button type="button" class="secondary" id="show-evidence-frames" hidden>Show evidence frames</button>
         <p id="frame-status" role="status"></p><div class="evidence-frames" id="evidence-frames"></div>
+        </details>
       </section>
-      <div id="review" hidden><div class="panel-top inner-top"><div><h3>Review suggestions</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter suggestions"><option value="all">All types</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div class="review-tabs" id="review-tabs" aria-label="Review status" role="group"></div><div id="review-list" class="event-log review-list"></div></div>
-      <div class="panel-top inner-top"><div><h3>Event log</h3><p id="event-count"></p></div><button class="secondary" id="new-tag">New tag</button></div><div id="event-log" class="event-log"></div></section>
-      <form class="panel tag-form" id="tag-form">
+      <form class="panel tag-form" id="tag-form" hidden>
         <div class="panel-top"><div><h3 id="form-title">New event</h3><p id="form-status" role="status" aria-live="polite"></p></div></div>
         <div class="form-body">
           <div class="form-row"><label>Team<select name="team" required><option value="nau">Nairobi United</option><option value="tus">Tusker FC</option></select></label><label>Event<select name="type" required><option value="shot">Shot</option><option value="pass">Pass</option><option value="save">Save</option><option value="card">Card</option><option value="tackle">Tackle</option><option value="interception">Interception</option><option value="foul">Foul</option><option value="corner">Corner</option><option value="offside">Offside</option><option value="turnover">Turnover</option></select></label></div>
           <label>Player <span class="optional">Optional if unidentified</span><input name="player" list="player-names" maxlength="70" placeholder="Player name"><datalist id="player-names"></datalist></label>
           <label>Outcome<select name="outcome" required></select></label>
           <div id="assist-field"><label>Assist <span class="optional">Optional</span><input name="assist" list="player-names" maxlength="70" placeholder="Player name"></label></div>
-          <div class="form-row"><label>Match minute<input name="minute" required placeholder="e.g. 85 or 90+3" maxlength="7" pattern="[0-9]{1,3}(\+[0-9]{1,2})?"></label><label>Clip start (mm:ss)<input name="clip" required placeholder="e.g. 08:30" maxlength="7" pattern="[0-9]{1,3}:[0-5][0-9]"></label></div>
+          <div id="receiver-field" hidden><label>Received by <span class="optional">Optional</span><input name="receiver" list="player-names" maxlength="70" placeholder="Player name"></label></div>
+          <div id="recovery-field" hidden><label>Won back by <span class="optional">Optional</span><input name="gainedBy" list="opponent-names" maxlength="70" placeholder="Opponent name"><datalist id="opponent-names"></datalist></label></div>
+          <details class="tag-timing" id="tag-timing"><summary>Edit clip timing</summary><div class="form-row"><label>Match minute<input name="minute" required placeholder="e.g. 85 or 90+3" maxlength="7" pattern="[0-9]{1,3}(\+[0-9]{1,2})?"></label><label>Clip start (mm:ss)<input name="clip" required placeholder="e.g. 08:30" maxlength="7" pattern="[0-9]{1,3}:[0-5][0-9]"></label></div>
           <button type="button" class="secondary capture-button" id="capture-time" disabled>Use current video time</button>
-          <div id="location-fields"><label class="location-label">Shot location <span class="optional">Click the pitch or enter coordinates</span></label><div id="tag-map" class="pitch-wrap"></div>
-            <div class="form-row coords"><label>X · left to right<input name="x" type="number" min="0" max="100" step="any" placeholder="0–100"></label><label>Y · top to bottom<input name="y" type="number" min="0" max="100" step="any" placeholder="0–100"></label></div><p class="map-hint" id="directions">Nairobi attacks right. Tusker attacks left. Coordinates are normalized.</p></div>
-          <label>Notes <span class="optional">Optional</span><textarea name="notes" maxlength="240" rows="2" placeholder="What happened?"></textarea></label>
+          </details>
+          <details id="location-fields"><summary>Shot location <span class="optional">Optional</span></summary><div id="tag-map" class="pitch-wrap"></div>
+            <div class="form-row coords"><label>X · left to right<input name="x" type="number" min="0" max="100" step="any" placeholder="0–100"></label><label>Y · top to bottom<input name="y" type="number" min="0" max="100" step="any" placeholder="0–100"></label></div><p class="map-hint" id="directions">Nairobi attacks right. Tusker attacks left. Coordinates are normalized.</p></details>
+          <details class="tag-notes" id="tag-notes"><summary>Notes</summary><textarea name="notes" aria-label="Notes" maxlength="240" rows="2" placeholder="What happened?"></textarea></details>
           <div class="form-actions"><button type="submit" class="primary">Save tag</button><button type="button" id="dismiss-proposal" class="danger" hidden>Reject suggestion</button><button type="button" id="delete-tag" class="danger" hidden>Delete tag</button></div>
         </div>
       </form>
+      </div>
     </div>
   </section>
-  <footer><span>Touchline · Independent analysis prototype</span><a id="fixture-reference" href="https://www.sofascore.com/football/match/nairobi-united-tusker-fc/WufbsPYcc" target="_blank" rel="noopener">Fixture reference</a></footer>
+  <footer><a id="source-coverage" href="https://www.youtube.com/watch?v=VxkpR7Duqg8" target="_blank" rel="noopener">Full source video</a><a id="fixture-reference" href="https://www.sofascore.com/football/match/nairobi-united-tusker-fc/WufbsPYcc" target="_blank" rel="noopener">Fixture reference</a></footer>
 </main>
 </body>
 </html>
