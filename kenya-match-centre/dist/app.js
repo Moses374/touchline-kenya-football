@@ -8,14 +8,14 @@ const labels = { shot: "Shot", pass: "Pass", save: "Save", card: "Card", goal: "
 Object.assign(labels, {intercepted:"Pass intercepted", lostControl:"Control lost", lastLineBlock:"Last-line block",
   woodwork:"Hit woodwork without scoring", secondYellow:"Second yellow", cross:"Cross", throwIn:"Throw-in",
   keeperThrow:"Keeper throw", ownGoal:"Own goal", clearance:"Clearance", block:"Shot block", passBlock:"Pass block",
-  recorded:"Recorded", takeOn:"Take-on", aerial:"Aerial duel", substitution:"Substitution", replaced:"Player change"});
+  recorded:"Recorded", takeOn:"Take-on", aerial:"Aerial duel", substitution:"Substitution", replaced:"Player change", touch:"Touch"});
 const outcomes = {
   shot: ["goal", "on", "off", "blocked", "lastLineBlock", "woodwork"], ownGoal: ["goal"],
   pass: ["complete", "incomplete"], cross: ["complete", "incomplete"], throwIn: ["complete", "incomplete"], keeperThrow: ["complete", "incomplete"],
   save: ["kept", "parried"], card: ["yellow", "secondYellow", "red"],
   tackle: ["won", "lost"], interception: ["recovered", "deflected"], clearance: ["recorded"], block: ["blocked"], passBlock: ["blocked"], takeOn: ["won", "lost"], aerial: ["won", "lost"],
   foul: ["committed", "wonFoul"], corner: ["awarded"], offside: ["awarded"], turnover: ["dispossessed", "miscontrol", "intercepted", "lostControl"],
-  substitution: ["replaced"]
+  substitution: ["replaced"], touch: ["recorded"]
 };
 const onTarget = new Set(["goal", "on", "lastLineBlock"]);
 const deliveryTypes = new Set(["pass", "cross", "throwIn", "keeperThrow"]);
@@ -28,6 +28,8 @@ let dismissed = new Set();
 try { dismissed = new Set(JSON.parse(localStorage.getItem(storageKey + "-dismissed") || "[]")); } catch {}
 let events = restore();
 let reviewView = "pending";
+let reviewPage = 0;
+const clipsPerPage = 50;
 let selectedEvidence;
 let frameEvidenceId;
 const reviewLabels = { pending:"Pending", confirmed:"Confirmed", rejected:"Rejected", inconclusive:"Inconclusive" };
@@ -136,7 +138,7 @@ function openClip(event, mode = "view") {
   form.hidden = mode === "view";
   if (!form.hidden) prepareForm(event, mode === "review");
   else if (proposalId) prepareForm();
-  el("review-evidence").open = false;
+  el("review-evidence").open = mode === "review" && Boolean(event?.reviewOnly);
   renderEvidence();
   loadStudioVideo(event?.clip ?? queuedStudioTime);
   if (moveFocus) el("evidence-title").focus({preventScroll:true});
@@ -359,7 +361,7 @@ function tally() {
     if (!players.has(key)) players.set(key,{
       name, ...rosterByName.get(key), key, team, clips:[],
       shots:0, on:0, off:0, blocked:0, woodwork:0, goals:0, ownGoals:0, assists:0, keyPasses:0,
-      passes:0, complete:0, crosses:0, crossesComplete:0, receptions:0, takeOns:0, takeOnsWon:0,
+      touches:0, passes:0, complete:0, crosses:0, crossesComplete:0, receptions:0, takeOns:0, takeOnsWon:0,
       saves:0, yellow:0, secondYellow:0, red:0, tackles:0, tacklesWon:0, interceptions:0, clearances:0, blocks:0, passBlocks:0,
       fouls:0, foulsWon:0, offsides:0, turnovers:0, recoveries:0, aerials:0, aerialsWon:0,
       penalties:0, penaltiesScored:0, penaltiesSaved:0, penaltiesWon:0, penaltiesConceded:0
@@ -387,7 +389,8 @@ function tally() {
           row.penalties++;
           if (event.outcome === "goal") row.penaltiesScored++;
         }
-      } else if (event.type === "ownGoal") row.ownGoals++;
+      } else if (event.type === "touch") row.touches++;
+      else if (event.type === "ownGoal") row.ownGoals++;
       else if (event.type === "cross") {
         row.crosses++;
         if (event.outcome === "complete") row.crossesComplete++;
@@ -501,11 +504,13 @@ function renderPlayers() {
     if (count) metrics.push([label,count]);
   }
   const breakdown = [
+    ["Ball actions", [["Touches",active.touches],["Passes attempted",active.passes],["Completed passes",active.complete],
+      ["Tackles",active.tackles],["Interceptions",active.interceptions]]],
     ["Shooting", [["Shots",active.shots],["On target",active.on],["Off target",active.off],["Blocked",active.blocked],["Woodwork",active.woodwork],
       ["Shooting accuracy",rate(active.on,unblocked)],["Chance conversion",rate(active.goals,unblocked)],["Own goals",active.ownGoals]]],
     ["Passing and creation", [["Pass completion",rate(active.complete,active.passes)],["Crosses completed",pair(active.crossesComplete,active.crosses)],
       ["Assists",active.assists],["Key passes",active.keyPasses],["Completed passes received",active.receptions],["Take-ons won",pair(active.takeOnsWon,active.takeOns)]]],
-    ["Defending and discipline", [["Tackles won",pair(active.tacklesWon,active.tackles)],["Interceptions",active.interceptions],
+    ["Defending and discipline", [["Tackles won",pair(active.tacklesWon,active.tackles)],
       ["Ball recoveries",active.recoveries],["Clearances",active.clearances],["Shot blocks",active.blocks],["Pass blocks",active.passBlocks],["Aerial duels won",pair(active.aerialsWon,active.aerials)],
       ["Turnovers lost",active.turnovers],["Saves",active.saves],["Fouls conceded",active.fouls],["Fouls won",active.foulsWon],
       ["Offsides",active.offsides],["Yellow cards",active.yellow],["Second yellows",active.secondYellow],["Red cards",active.red]]]
@@ -550,6 +555,7 @@ function syncFields(preferred) {
   el("substitution-field").hidden = type !== "substitution";
   el("penalty-field").hidden = !["shot","save","foul"].includes(type);
   const hints = {
+    touch: "Confirm a distinct contact with the ball in live play. Use a readable shirt number or another clear cue before naming the player.",
     shot: fields.outcome.value === "lastLineBlock" ? "Use this when a last defender prevents a goal." : fields.outcome.value === "goal"
       ? "Credit the final teammate touch that set up the goal. Leave blank for goals scored directly from a free kick, corner or penalty."
       : "Credit the final passer only if their delivery directly set up the attempt.",
@@ -572,7 +578,9 @@ function prepareForm(event, reviewing = false) {
   el("form-title").textContent = reviewing ? "Review suggestion" : event ? "Edit event" : "New event";
   el("delete-tag").hidden = !event || reviewing;
   el("dismiss-proposal").hidden = !reviewing;
-  el("form-status").textContent = reviewing ? "Verify the clip and complete the tag before saving." : "";
+  el("form-status").textContent = reviewing
+    ? (event.reviewOnly ? "Confirm the action and outcome. Leave the player blank if identity is unclear." : "Verify the clip and complete the tag before saving.")
+    : "";
   el("tag-timing").open = !event?.minute || !Number.isFinite(event?.clip);
   el("location-fields").open = false;
   el("tag-notes").open = false;
@@ -583,7 +591,7 @@ function prepareForm(event, reviewing = false) {
     if (event.gainedBy == null) fields.gainedBy.value = fixture.reviews?.[event.id]?.gainedBy ?? "";
     fields.clip.value = clock(event.clip);
   }
-  syncFields(event?.outcome ?? (reviewing ? "" : undefined));
+  syncFields(reviewing && event.reviewOnly ? "" : event?.outcome ?? (reviewing ? "" : undefined));
   renderPlayers();
 }
 function renderLog() {
@@ -597,8 +605,8 @@ function renderLog() {
   if (!events.length) el("event-log").append(h("p",{class:"empty"},"No events yet."));
 }
 
-function reviewState(event) {
-  return events.some((saved) => saved.id === event.id) ? "confirmed" :
+function reviewState(event, saved = events.some((saved) => saved.id === event.id)) {
+  return saved ? "confirmed" :
     dismissed.has(event.id) ? "rejected" : fixture.reviews?.[event.id]?.status ?? "pending";
 }
 
@@ -623,7 +631,7 @@ function renderEvidence() {
   const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
   const participant = event.type === "substitution" && event.player && event.outgoing
     ? event.player + " on · " + event.outgoing + " off"
-    : event.player || teams[event.team] + direction;
+    : event.player || teams[event.team] + direction + (event.reviewOnly ? " · Player unassigned" : "");
   el("evidence-title").textContent = labels[event.type] + " · " + participant;
   const badge = el("evidence-status");
   badge.dataset.status = status;
@@ -702,26 +710,44 @@ function renderReview() {
   if (!fixture.suggestions) return;
   el("review").hidden = false;
   const filter = el("review-filter").value;
+  const savedById = new Map(events.map((event) => [event.id, event]));
   const counts = Object.fromEntries(Object.keys(reviewLabels).map((key) => [key, 0]));
-  for (const event of fixture.suggestions) counts[reviewState(event)]++;
+  const filtered = [];
+  for (const suggestion of fixture.suggestions) {
+    const saved = savedById.get(suggestion.id);
+    const event = saved ?? suggestion;
+    if (filter !== "all" && (filter === "player-pass" ? !suggestion.reviewOnly : event.type !== filter)) continue;
+    const status = reviewState(suggestion, Boolean(saved));
+    counts[status]++;
+    if (status === reviewView) filtered.push(event);
+  }
   el("review-tabs").replaceChildren(...Object.entries(reviewLabels).map(([key, label]) => h("button", {
     type:"button", "aria-pressed":String(key === reviewView), onclick:() => {
       reviewView = key;
+      reviewPage = 0;
       renderReview();
       el("review-tabs").querySelector('[aria-pressed="true"]').focus();
     }
   }, label, h("span", {}, String(counts[key])))));
-  const filtered = fixture.suggestions.filter((event) => reviewState(event) === reviewView && (filter === "all" || event.type === filter));
   if (reviewView === "pending") filtered.sort((a,b) => Number(Boolean(a.screeningFlags?.length)) - Number(Boolean(b.screeningFlags?.length)) || a.clip - b.clip);
-  el("review-count").textContent = counts.pending ? `${counts.pending} to review` : "Queue complete";
-  el("review-list").replaceChildren(...filtered.map((event) => {
+  el("review-count").textContent = counts.pending ? `${counts.pending} to review` : "No pending clips";
+  const pages = Math.max(1, Math.ceil(filtered.length / clipsPerPage));
+  reviewPage = Math.min(reviewPage, pages - 1);
+  el("review-pages").hidden = pages === 1;
+  el("review-page-count").textContent = `${reviewPage + 1} of ${pages}`;
+  el("review-prev").disabled = reviewPage === 0;
+  el("review-next").disabled = reviewPage === pages - 1;
+  const start = reviewPage * clipsPerPage;
+  el("review-list").replaceChildren(...filtered.slice(start, start + clipsPerPage).map((event) => {
     const direction = event.toTeam ? " → " + teams[event.toTeam] : "";
     const pending = reviewView === "pending";
     return h("button",{class:"review-choice",type:"button", "aria-pressed":String(selectedEvidence?.id === event.id),onclick:() => {
-      openClip(events.find((saved) => saved.id === event.id) ?? event,pending ? "review" : "view");
+      openClip(event,pending ? "review" : "view");
       for (const button of el("review-list").querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.clip === event.id));
     }, "data-clip":event.id}, h("span",{class:"minute"},event.minute ? event.minute + "′" : clock(event.clip)),
-    h("span",{},h("strong",{},labels[event.type]),h("small",{},teams[event.team] + direction)),h("span",{class:"choice-arrow", "aria-hidden":"true"},"›"));
+    h("span",{},h("strong",{},labels[event.type]),
+      h("small",{},teams[event.team] + direction + (event.reviewOnly ? " · " + (event.player || "Player unassigned") : ""))),
+    h("span",{class:"choice-arrow", "aria-hidden":"true"},"›"));
   }));
   if (!filtered.length) el("review-list").append(h("p",{class:"empty"},"No clips in this view."));
   renderEvidence();
@@ -759,6 +785,27 @@ function renderFixture() {
     ["Uniform scan · classifiable samples", stats.classified + " / " + stats.total],
     ["Earlier windows · candidates / prioritized", stats.turnovers + " / " + stats.supportedTurnovers]
   ];
+  if (stats.playerPass) {
+    const {windows, rate, sampleCount, targetSamples, complete, attributedSamples, candidateCounts, identityMethod} = stats.playerPass;
+    const range = windows.map((window) => {
+      const [start, end] = Array.isArray(window) ? window : [window.start, window.end];
+      return clock(Math.floor(start)) + "–" + clock(Math.floor(end));
+    }).join(" · ");
+    const counts = [["Touches",candidateCounts.touch],["Passes",candidateCounts.pass],
+      ["Tackles",candidateCounts.tackle],["Interceptions",candidateCounts.interception]];
+    el("player-pass-results").replaceChildren(h("section",{class:"holdout-report"},
+      h("h3",{},complete ? "Player action scan" : "Player action scan · partial coverage"),
+      h("p",{},`${sampleCount.toLocaleString()}${targetSamples ? " of " + targetSamples.toLocaleString() : ""} samples at ${rate} Hz · ${attributedSamples.toLocaleString()} with team attribution · source ${range}`),
+      h("p",{},counts.map(([name,count]) => name + " " + (count ?? 0).toLocaleString()).join(" · ")),
+      h("p",{},"Clips are candidates for review. " + identityMethod),
+      h("button",{type:"button",class:"secondary",onclick:() => {
+        el("review-filter").value = "player-pass";
+        reviewView = "pending";
+        reviewPage = 0;
+        renderReview();
+        showWorkspace("studio");
+      }},"Review candidate clips")));
+  }
   if (stats.holdout) {
     const { evaluation, eventChecks } = stats.holdout;
     const evidence = fixture.events.filter((event) => event.id.startsWith("manual-holdout-t"));
@@ -803,6 +850,7 @@ form.addEventListener("submit", (submit) => {
     event.sourceWindow = original.sourceWindow;
     event.evidence = original.evidence;
   }
+  if (original?.reviewOnly) event.reviewOnly = true;
   if (original?.observedWindow) event.observedWindow = original.observedWindow;
   if (original?.identityWindow) event.identityWindow = original.identityWindow;
   if (original?.sourceUrl) event.sourceUrl = original.sourceUrl;
@@ -868,7 +916,18 @@ el("player-search").addEventListener("input", renderPlayers);
 document.querySelector("[data-studio]").addEventListener("click", () => showWorkspace("studio"));
 el("capture-time").addEventListener("click", captureStudioTime);
 el("local-video").addEventListener("change", (change) => useLocalStudioVideo(change.target.files[0]));
-el("review-filter").addEventListener("change", renderReview);
+el("review-filter").addEventListener("change", () => {
+  reviewPage = 0;
+  renderReview();
+});
+for (const [id, offset] of [["review-prev", -1], ["review-next", 1]]) {
+  el(id).addEventListener("click", () => {
+    reviewPage += offset;
+    renderReview();
+    el("review-list").scrollTop = 0;
+    if (el(id).disabled) el(offset < 0 ? "review-next" : "review-prev").focus();
+  });
+}
 el("show-evidence-frames").addEventListener("click", showEvidenceFrames);
 el("dismiss-proposal").addEventListener("click", () => {
   if (!proposalId) return;
@@ -892,8 +951,10 @@ el("export").addEventListener("click", () => {
 });
 renderFixture();
 prepareForm();
+const entry = new URLSearchParams(location.search);
+const initialView = entry.get("view");
+if (initialView === "review" && entry.get("filter") === "player-pass") el("review-filter").value = "player-pass";
 render();
-const initialView = new URLSearchParams(location.search).get("view");
 if (initialView === "players") showWorkspace("players");
 if (initialView === "review") showWorkspace("studio");
 

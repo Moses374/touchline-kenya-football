@@ -710,9 +710,213 @@ window.bandariFixture = {
       "minute": "82",
       "clip": 7012,
       "source": "manual"
+    },
+    {
+      "id": "full-stats-pass-1070000-ban",
+      "type": "pass",
+      "team": "ban",
+      "minute": "1",
+      "at": 1070.0,
+      "clip": 1066,
+      "sourceWindow": [
+        1070.0,
+        1071.4
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Check whether the ball went directly to a teammate, and identify the passer and receiver.",
+      "outcome": "complete",
+      "player": "William Wadri",
+      "observedWindow": [
+        1070,
+        1071.3
+      ],
+      "identityWindow": [
+        1069.2,
+        1070
+      ],
+      "notes": "Bandari No. 24 William Wadri plays a ground pass to the left and a teammate controls it. The receiver's shirt is unclear.",
+      "source": "reviewed suggestion"
     }
   ],
   "suggestions": [
+    {
+      "id": "full-stats-touch-1030600-ban",
+      "type": "touch",
+      "team": "ban",
+      "minute": "1",
+      "at": 1030.6,
+      "clip": 1026,
+      "sourceWindow": [
+        1030.6,
+        1030.8
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-touch-1047800-ban",
+      "type": "touch",
+      "team": "ban",
+      "minute": "1",
+      "at": 1047.8,
+      "clip": 1043,
+      "sourceWindow": [
+        1047.8,
+        1048.0
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-tackle-1054800-ban",
+      "type": "tackle",
+      "team": "ban",
+      "minute": "1",
+      "at": 1054.8,
+      "clip": 1050,
+      "sourceWindow": [
+        1054.8,
+        1055.2
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Control changes with an opponent already close. Check for a legal challenge against a player in control."
+    },
+    {
+      "id": "full-stats-pass-1070000-ban",
+      "type": "pass",
+      "team": "ban",
+      "minute": "1",
+      "at": 1070.0,
+      "clip": 1066,
+      "sourceWindow": [
+        1070.0,
+        1071.4
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Check whether the ball went directly to a teammate, and identify the passer and receiver."
+    },
+    {
+      "id": "full-stats-touch-1072200-ban",
+      "type": "touch",
+      "team": "ban",
+      "minute": "1",
+      "at": 1072.2,
+      "clip": 1068,
+      "sourceWindow": [
+        1072.2,
+        1072.4
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-touch-1108400-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "2",
+      "at": 1108.4,
+      "clip": 1104,
+      "sourceWindow": [
+        1108.4,
+        1108.6
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-touch-1112800-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "2",
+      "at": 1112.8,
+      "clip": 1108,
+      "sourceWindow": [
+        1112.8,
+        1113.0
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-touch-1135000-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "2",
+      "at": 1135.0,
+      "clip": 1131,
+      "sourceWindow": [
+        1135.0,
+        1135.2
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-touch-1137400-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "2",
+      "at": 1137.4,
+      "clip": 1133,
+      "sourceWindow": [
+        1137.4,
+        1137.6
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-touch-1140200-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "2",
+      "at": 1140.2,
+      "clip": 1136,
+      "sourceWindow": [
+        1140.2,
+        1140.4
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-tackle-1152400-gor",
+      "type": "tackle",
+      "team": "gor",
+      "minute": "3",
+      "at": 1152.4,
+      "clip": 1148,
+      "sourceWindow": [
+        1152.4,
+        1152.8
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Control changes with an opponent already close. Check for a legal challenge against a player in control."
+    },
     {
       "id": "auto-turnover-720p-pa-1375600-1379400",
       "type": "turnover",
@@ -1072,6 +1276,70 @@ window.bandariFixture = {
       "reviewStatus": "pending"
     },
     {
+      "id": "full-stats-touch-5591400-ban",
+      "type": "touch",
+      "team": "ban",
+      "minute": "58",
+      "at": 5591.4,
+      "clip": 5587,
+      "sourceWindow": [
+        5591.4,
+        5591.6
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-interception-5602200-ban",
+      "type": "interception",
+      "team": "ban",
+      "minute": "58",
+      "at": 5602.2,
+      "clip": 5598,
+      "sourceWindow": [
+        5602.2,
+        5603.8
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Control changes after apparent ball travel. Check whether the defender moved into the path of an intended pass."
+    },
+    {
+      "id": "full-stats-pass-5602200-gor",
+      "type": "pass",
+      "team": "gor",
+      "minute": "58",
+      "at": 5602.2,
+      "clip": 5598,
+      "sourceWindow": [
+        5602.2,
+        5603.8
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball travels toward an opponent. Check for an attempted pass, a clearance, or a different action."
+    },
+    {
+      "id": "full-stats-touch-5603800-ban",
+      "type": "touch",
+      "team": "ban",
+      "minute": "58",
+      "at": 5603.8,
+      "clip": 5599,
+      "sourceWindow": [
+        5603.8,
+        5604.0
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
       "id": "holdout-auto-pass-5623400",
       "team": "gor",
       "type": "pass",
@@ -1084,6 +1352,38 @@ window.bandariFixture = {
       "evidence": "720p ball trajectory",
       "reviewHint": "The tracked ball travels between two control points for the same team. Check that two different players made contact.",
       "reviewStatus": "pending"
+    },
+    {
+      "id": "full-stats-touch-5630200-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "59",
+      "at": 5630.2,
+      "clip": 5626,
+      "sourceWindow": [
+        5630.2,
+        5630.4
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-tackle-5630400-ban",
+      "type": "tackle",
+      "team": "ban",
+      "minute": "59",
+      "at": 5630.4,
+      "clip": 5626,
+      "sourceWindow": [
+        5630.4,
+        5630.6
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Control changes with an opponent already close. Check for a legal challenge against a player in control."
     },
     {
       "id": "holdout-turnover-5631400-5632200",
@@ -1100,6 +1400,54 @@ window.bandariFixture = {
       "reviewStatus": "pending"
     },
     {
+      "id": "full-stats-touch-5632200-gor",
+      "type": "touch",
+      "team": "gor",
+      "minute": "59",
+      "at": 5632.2,
+      "clip": 5628,
+      "sourceWindow": [
+        5632.2,
+        5632.4
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
+    },
+    {
+      "id": "full-stats-interception-5665400-ban",
+      "type": "interception",
+      "team": "ban",
+      "minute": "59",
+      "at": 5665.4,
+      "clip": 5661,
+      "sourceWindow": [
+        5665.4,
+        5666.2
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "Control changes after apparent ball travel. Check whether the defender moved into the path of an intended pass."
+    },
+    {
+      "id": "full-stats-pass-5665400-gor",
+      "type": "pass",
+      "team": "gor",
+      "minute": "59",
+      "at": 5665.4,
+      "clip": 5661,
+      "sourceWindow": [
+        5665.4,
+        5666.2
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball travels toward an opponent. Check for an attempted pass, a clearance, or a different action."
+    },
+    {
       "id": "holdout-auto-pass-5666200",
       "team": "ban",
       "type": "pass",
@@ -1112,6 +1460,22 @@ window.bandariFixture = {
       "evidence": "720p ball trajectory",
       "reviewHint": "The tracked ball travels between two control points for the same team. Check that two different players made contact.",
       "reviewStatus": "pending"
+    },
+    {
+      "id": "full-stats-touch-5671600-ban",
+      "type": "touch",
+      "team": "ban",
+      "minute": "59",
+      "at": 5671.6,
+      "clip": 5667,
+      "sourceWindow": [
+        5671.6,
+        5671.8
+      ],
+      "evidence": "720p ball and nearby player detections",
+      "reviewStatus": "pending",
+      "reviewOnly": true,
+      "reviewHint": "The ball reaches a new nearby player. Check for actual contact and identify the shirt if visible."
     },
     {
       "id": "holdout-turnover-5774800-5775200",
@@ -1369,6 +1733,36 @@ window.bandariFixture = {
     "holdout-turnover-5998000-5999000": {
       "status": "rejected",
       "notes": "One Bandari player falls under a challenge and another blue shirt gathers the loose ball. Gor never has established control."
+    },
+    "full-stats-tackle-1054800-ban": {
+      "status": "inconclusive",
+      "notes": "Live scramble near several fallen players. Bandari has the ball by 1055.6 s, but the clip does not establish preceding Gor Mahia control or a legal tackle."
+    },
+    "full-stats-pass-1070000-ban": {
+      "status": "confirmed",
+      "outcome": "complete",
+      "player": "William Wadri",
+      "observedWindow": [
+        1070,
+        1071.3
+      ],
+      "identityWindow": [
+        1069.2,
+        1070
+      ],
+      "notes": "Bandari No. 24 William Wadri plays a ground pass to the left and a teammate controls it. The receiver's shirt is unclear."
+    },
+    "full-stats-interception-5602200-ban": {
+      "status": "rejected",
+      "notes": "A Bandari player is preparing a throw-in and raises a ball above his head. Another ball is visible near the assistant. There is no live interception."
+    },
+    "full-stats-pass-5602200-gor": {
+      "status": "rejected",
+      "notes": "A Bandari player is preparing a throw-in. There is no visible live Gor Mahia pass in this window."
+    },
+    "full-stats-touch-5603800-ban": {
+      "status": "rejected",
+      "notes": "Play is stopped for the same throw-in. The ball lying inside the touchline is separate from the ball handled at the restart."
     }
   },
   "players": [
@@ -1740,6 +2134,30 @@ window.bandariFixture = {
         }
       },
       "attributedSamples": 336
+    },
+    "playerPass": {
+      "windows": [
+        [
+          1019.0,
+          1182.0
+        ],
+        [
+          5500.0,
+          5673.2
+        ]
+      ],
+      "rate": 5,
+      "sampleCount": 1681,
+      "attributedSamples": 280,
+      "targetSamples": 28935,
+      "complete": false,
+      "candidateCounts": {
+        "touch": 13,
+        "pass": 3,
+        "tackle": 3,
+        "interception": 2
+      },
+      "identityMethod": "Nearby tracks are anonymous. Identify each player by shirt or replay before attributing a stat."
     }
   }
 };

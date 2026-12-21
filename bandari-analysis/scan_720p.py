@@ -50,7 +50,7 @@ def letterboxed_balls(frame, model):
     return balls
 
 
-def scan(video, start, end, output, threads, provider="CPUExecutionProvider", resume=False):
+def scan(video, start, end, output, threads, provider="CPUExecutionProvider", resume=False, player_context=False, cached_ball=None):
     weights = Path(__file__).resolve().parent
     cv2.setNumThreads(1)
     previous, previous_time = None, -9
@@ -64,7 +64,12 @@ def scan(video, start, end, output, threads, provider="CPUExecutionProvider", re
         if tracked:
             previous, previous_time = tracked["ball"], tracked["t"]
     player_model = session(weights / "football.onnx", threads, provider)
-    ball_model = session(weights / "ball.onnx", threads, provider)
+    if cached_ball:
+        ball_samples = [json.loads(line) for line in cached_ball.read_text(encoding="utf-8").splitlines()]
+        if [row["t"] for row in ball_samples] != [round(start + i / 5, 3) for i in range(round((end - start) * 5))]:
+            raise ValueError("The cached ball positions must cover exactly the requested 5 Hz window.")
+    else:
+        ball_model = session(weights / "ball.onnx", threads, provider)
     source = cv2.VideoCapture(str(video))
     if not source.isOpened():
         raise RuntimeError(f"Unable to decode {video}")
@@ -88,12 +93,17 @@ def scan(video, start, end, output, threads, provider="CPUExecutionProvider", re
                 hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
                 turf = (hsv[:,:,0] >= 22) & (hsv[:,:,0] <= 98) & (hsv[:,:,1] >= 34) & (hsv[:,:,2] >= 31)
                 grass = float(turf.mean())
-                ball, how = pick_ball(letterboxed_balls(frame, ball_model), previous, moment, previous_time) if grass >= .25 else (None, None)
+                if cached_ball:
+                    sample = ball_samples[index]
+                    ball = [*sample["ball"], 0, 0, sample["ballScore"]] if "ball" in sample else None
+                    how = sample.get("ballSource")
+                else:
+                    ball, how = pick_ball(letterboxed_balls(frame, ball_model), previous, moment, previous_time) if grass >= .25 else (None, None)
                 objects = []
                 if ball is not None:
                     _, objects = detections(frame, player_model)
                     previous, previous_time = ball, moment
-                result = classify_frame(moment, frame, grass, objects, ball, how)
+                result = classify_frame(moment, frame, grass, objects, ball, how, player_context)
                 dest.write(json.dumps(result, separators=(",", ":")) + "\n")
                 if index % 50 == 49:
                     print(f"{index + 1} samples through {moment:.1f}s, {time.monotonic() - begin:.0f}s elapsed", flush=True)
@@ -110,5 +120,7 @@ if __name__ == "__main__":
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--provider", default="CPUExecutionProvider")
     parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--player-context", action="store_true", help="Keep nearby anonymous player positions for event proposals.")
+    parser.add_argument("--cached-ball", type=Path, help="Reuse recorded ball positions from this exact 5 Hz window.")
     args = parser.parse_args()
-    scan(args.video, args.start, args.end, args.output, args.threads, args.provider, args.resume)
+    scan(args.video, args.start, args.end, args.output, args.threads, args.provider, args.resume, args.player_context, args.cached_ball)

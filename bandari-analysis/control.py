@@ -18,7 +18,7 @@ def pick_ball(cands,prev,t,tprev):
         if near:return max(near,key=lambda c:c[4]),"tracked"
     return None,None
 
-def classify_frame(t, frame, grass, objects, ball, how):
+def classify_frame(t, frame, grass, objects, ball, how, player_context=False):
     result = {"t": t, "state": "no-ball", "tier": None}
     if ball is None or grass < .25:
         return result
@@ -32,6 +32,11 @@ def classify_frame(t, frame, grass, objects, ball, how):
         team = kit.rule(kit.feats(frame, obj))
         players.append((math.dist(foot, position) / obj[4], team, foot, obj[4]))
     result["keepers"] = [{"foot": foot, "height": height} for _, team, foot, height in players if team == "K"]
+    if player_context:
+        result["nearby"] = [
+            {"team": TEAM[team], "foot": foot, "height": height}
+            for distance, team, foot, height in players if team in TEAM and distance <= 6
+        ]
     if not players:
         return result
     ratio, team, foot, height = min(players, key=lambda player: player[0])

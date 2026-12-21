@@ -88,3 +88,17 @@ The two priority matches were Gor recovering after the Bandari shot at 61:42–6
 The first pass heuristic produced four proposals. None matched the three independent pass examples, and visual review rejected all four. Three followed the same carrier across frames and one also lost track of the ball. The first shot heuristic produced zero proposals and missed the known Bandari shot. Around the save the ball was missing for two consecutive samples, and the remaining detections did not support the required approach to the keeper. The next change needs to track the ball and players across pan, occlusion and cuts, then separate a dribble from a transfer to a different player.
 
 Player figures count clip tags with a known role. For example, the broadcast names Francis Afriyie (Gor Mahia No. 19) at his goal and booking, and his shirt is visible on the prior recovery. Wadri (Bandari No. 24) is identified in the replay of his 62′ shot. Unassigned actions still count at team level. The holdout examples include three passes and a shot to check the initial ball-trajectory proposals. They are examples, so they cannot measure whole-window shot or pass recall.
+
+## Match-wide player action scan
+
+Run from the repository root with the local 720p broadcast and ONNX weights. Set the second path to a writable directory for raw scan files. Running the same command again resumes from the last saved sample.
+
+```sh
+python bandari-analysis/run_player_pass.py bandari-analysis/hires/full720.mp4 bandari-scan
+```
+
+The runner scans both halves (source 1019–3800 and 4837–7843) at 5 Hz, including broadcast stoppages. It drops proposals after the first-half goal sequence ends at source 3768. Add `--publish-existing` to rebuild the local review queue from a partial run. Use **Review clips → Player scan** and **Overview → Detector results** for the pending candidates and the exact sampled windows.
+
+Nearby player tracks are short and anonymous. A touch candidate indicates a possible arrival at a player, while pass, tackle and interception candidates use ball movement and changes of control. Film cuts, missed detections and overlapping players can create false candidates or hide actions. A reviewer confirms the event and, when visible, the shirt identity. This scan has no validated match-wide accuracy or automatic identity coverage.
+
+Initial footage check of five candidate labels: one confirmed completed pass by Bandari No. 24 William Wadri at source 1070 s, one inconclusive tackle, and three rejected labels from the same throw-in setup. The receiver remains unidentified. [Clip decisions](bandari-analysis/hires/player_pass_reviews.json)

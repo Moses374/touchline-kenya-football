@@ -1,0 +1,26 @@
+{
+  "full-stats-tackle-1054800-ban": {
+    "status": "inconclusive",
+    "notes": "Live scramble near several fallen players. Bandari has the ball by 1055.6 s, but the clip does not establish preceding Gor Mahia control or a legal tackle."
+  },
+  "full-stats-pass-1070000-ban": {
+    "status": "confirmed",
+    "outcome": "complete",
+    "player": "William Wadri",
+    "observedWindow": [1070, 1071.3],
+    "identityWindow": [1069.2, 1070],
+    "notes": "Bandari No. 24 William Wadri plays a ground pass to the left and a teammate controls it. The receiver's shirt is unclear."
+  },
+  "full-stats-interception-5602200-ban": {
+    "status": "rejected",
+    "notes": "A Bandari player is preparing a throw-in and raises a ball above his head. Another ball is visible near the assistant. There is no live interception."
+  },
+  "full-stats-pass-5602200-gor": {
+    "status": "rejected",
+    "notes": "A Bandari player is preparing a throw-in. There is no visible live Gor Mahia pass in this window."
+  },
+  "full-stats-touch-5603800-ban": {
+    "status": "rejected",
+    "notes": "Play is stopped for the same throw-in. The ball lying inside the touchline is separate from the ball handled at the restart."
+  }
+}

@@ -49,7 +49,7 @@
       </section>
     </div>
     </details>
-    <details class="panel overview-detail" id="automatic" hidden><summary>Detector results</summary><div id="holdout-results"></div><div id="automatic-results"></div></details>
+    <details class="panel overview-detail" id="automatic" hidden><summary>Detector results</summary><div id="player-pass-results"></div><div id="holdout-results"></div><div id="automatic-results"></div></details>
   </section>
   <section id="players" hidden>
     <div class="section-title"><div><h2>Players</h2><p id="player-coverage"></p></div></div>
@@ -66,7 +66,18 @@
     <div class="section-title"><div><h2>Review clips</h2><p>Choose a clip, then save or reject the suggested event.</p></div><button class="secondary" id="new-tag" type="button">Tag an event</button></div>
     <div class="studio-grid">
       <aside class="panel review-queue">
-        <div id="review" hidden><div class="panel-top"><div><h3>Clips</h3><p id="review-count"></p></div><select id="review-filter" aria-label="Filter clips by event"><option value="all">All events</option><option value="turnover">Turnovers</option><option value="shot">Shots</option><option value="pass">Passes</option></select></div><div class="review-tabs" id="review-tabs" aria-label="Review status" role="group"></div><div id="review-list" class="event-log review-list"></div></div>
+        <div id="review" hidden>
+          <div class="panel-top"><div><h3>Clips</h3><p id="review-count"></p></div>
+            <select id="review-filter" aria-label="Filter clips by event"><option value="all">All events</option><option value="player-pass">Player scan</option><option value="touch">Touches</option><option value="pass">Passes</option><option value="tackle">Tackles</option><option value="interception">Interceptions</option><option value="turnover">Turnovers</option><option value="shot">Shots</option></select>
+          </div>
+          <div class="review-tabs" id="review-tabs" aria-label="Review status" role="group"></div>
+          <div id="review-list" class="event-log review-list"></div>
+          <div id="review-pages" class="review-pages" role="group" aria-label="Clip pages" hidden>
+            <button id="review-prev" class="secondary" type="button">Previous</button>
+            <span id="review-page-count" role="status"></span>
+            <button id="review-next" class="secondary" type="button">Next</button>
+          </div>
+        </div>
         <details class="saved-tags" id="saved-tags"><summary>Saved tags <span id="event-count"></span></summary><div id="event-log" class="event-log"></div><button id="export" class="secondary" type="button">Export JSON</button></details>
       </aside>
       <div class="review-workspace">
@@ -88,7 +99,7 @@
         <div class="panel-top"><div><h3 id="form-title">New event</h3><p id="form-status" role="status" aria-live="polite"></p></div></div>
         <div class="form-body">
           <div class="form-row"><label>Team<select name="team" required><option value="nau">Nairobi United</option><option value="tus">Tusker FC</option></select></label><label>Event<select name="type" required>
-            <optgroup label="Attack and distribution"><option value="shot">Shot</option><option value="pass">Pass</option><option value="cross">Cross</option><option value="throwIn">Throw-in</option><option value="keeperThrow">Keeper throw</option><option value="takeOn">Take-on</option><option value="ownGoal">Own goal</option></optgroup>
+            <optgroup label="Ball actions"><option value="shot">Shot</option><option value="touch">Touch</option><option value="pass">Pass</option><option value="cross">Cross</option><option value="throwIn">Throw-in</option><option value="keeperThrow">Keeper throw</option><option value="takeOn">Take-on</option><option value="ownGoal">Own goal</option></optgroup>
             <optgroup label="Defending"><option value="save">Save</option><option value="tackle">Tackle</option><option value="interception">Interception</option><option value="clearance">Clearance</option><option value="block">Shot block</option><option value="passBlock">Pass block</option><option value="aerial">Aerial duel</option><option value="turnover">Turnover</option></optgroup>
             <optgroup label="Match events"><option value="card">Card</option><option value="foul">Foul</option><option value="corner">Corner</option><option value="offside">Offside</option><option value="substitution">Substitution</option></optgroup>
           </select></label></div>

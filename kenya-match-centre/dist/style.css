@@ -199,6 +199,9 @@ footer{display:flex;justify-content:space-between;gap:10px;padding:22px 2px;colo
 .review-queue .review-tabs{margin:0 10px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .review-queue .review-tabs button{white-space:nowrap}
 .review-list{padding:0 10px 8px}
+.review-pages:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px 8px}
+.review-pages .secondary{padding:6px 8px}
+.review-pages span{color:var(--muted);white-space:nowrap;font-size:12px}
 .review-choice{display:grid;grid-template-columns:34px minmax(0,1fr) 12px;align-items:center;gap:7px;width:100%;text-align:left;padding:9px;border:1px solid transparent;border-bottom-color:var(--border);border-radius:7px;background:white;color:var(--text);font-size:13px}
 .review-choice:hover,.review-choice[aria-pressed=true]{background:#edf6f0;border-color:#bbd8c7}
 .review-choice small{display:block;margin-top:2px;color:var(--muted);font-size:11px}

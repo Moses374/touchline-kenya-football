@@ -18,6 +18,8 @@ HOLDOUT_MANUAL = root / "hires" / "holdout_5500_manual.json"
 HOLDOUT_RESULT = root / "hires" / "holdout_5500_result.json"
 HOLDOUT_REVIEWS = root / "hires" / "holdout_5500_reviews.json"
 MATCH_ANNOTATIONS = root / "hires" / "match_annotations.json"
+PLAYER_PASS = root / "hires" / "player_pass_result.json"
+PLAYER_PASS_REVIEWS = root / "hires" / "player_pass_reviews.json"
 
 def read(name):
     path=root/(name+".jsonl")
@@ -259,12 +261,36 @@ def build():
                  "clip": math.floor(event["observedWindow"][0]) - 3, "source": "manual"}
         for event in annotations["events"]
     ]
+    saved = [*confirmed, *holdout_tags(), *player_events]
+    player_pass = json.loads(PLAYER_PASS.read_text(encoding="utf-8")) if PLAYER_PASS.is_file() else None
+    if player_pass:
+        # Keep exact reviewed events as the source for those moments.
+        def duplicates_review(proposal):
+            start, end = proposal["sourceWindow"]
+            return any(saved_event["team"] == proposal["team"] and saved_event["type"] == proposal["type"]
+                       and "observedWindow" in saved_event
+                       and start <= saved_event["observedWindow"][1] and end >= saved_event["observedWindow"][0]
+                       for saved_event in saved)
+
+        player_suggestions = [candidate for candidate in player_pass["events"] if not duplicates_review(candidate)]
+        if PLAYER_PASS_REVIEWS.is_file():
+            checks = json.loads(PLAYER_PASS_REVIEWS.read_text(encoding="utf-8"))
+            for candidate in player_suggestions:
+                review = checks.get(candidate["id"])
+                if review:
+                    reviews[candidate["id"]] = review
+                    if review["status"] == "confirmed":
+                        saved.append(candidate | {key: value for key, value in review.items() if key != "status"}
+                                     | {"source": "reviewed suggestion"})
+        candidate_counts = Counter(candidate["type"] for candidate in player_suggestions)
+        player_pass["coverage"]["candidateCounts"] = {kind: candidate_counts[kind] for kind in player_pass["coverage"]["candidateCounts"]}
+        events = sorted([*events, *player_suggestions], key=lambda event: event["clip"])
     meta={
         "teams":{"ban":"Bandari FC","gor":"Gor Mahia"},"shortTeams":{"ban":"Bandari","gor":"Gor"},
         "name":"Bandari FC 0–2 Gor Mahia · 24 November 2019","video":"nX0OPcMymaA","duration":7848,
         "coverage":"Automatic sample","sourceLabel":"Kenyan Premier League full broadcast",
         "reference":"https://capitalfm.africa/oluoch-makes-instant-impact-as-gor-sink-bandari/",
-        "events":[*confirmed,*holdout_tags(),*player_events],"suggestions":events,"reviews":reviews,
+        "events":saved,"suggestions":events,"reviews":reviews,
         "players":annotations["players"],
         "automatic":{"possession":possession,"classifiedShare":round(classified/max(len(full),1),3),"samplingSeconds":4,"classified":classified,"total":len(full),
           "turnovers":earlier_turnover_count,
@@ -276,12 +302,17 @@ def build():
         meta["automatic"]["denseControl"] = dense_coverage
     if holdout:
         meta["automatic"]["holdout"] = {key: holdout[key] for key in ("sourceWindow", "samplingHz", "sampleCount", "evaluation", "eventChecks", "attributedSamples")}
+    if player_pass:
+        meta["automatic"]["playerPass"] = player_pass["coverage"]
     if len(full)<1000:
         meta["automatic"]["method"]="Partial scan across the broadcast. Team control among classifiable samples only. Stoppages and camera cuts can affect the estimate."
     return meta
 
 if __name__ == "__main__":
     result=build()
-    (site/"bandari.js").write_text("window.bandariFixture = "+json.dumps(result,ensure_ascii=False,indent=2)+";\n",encoding="utf-8")
+    output = site / "bandari.js"
+    temporary = output.with_suffix(".tmp")
+    temporary.write_text("window.bandariFixture = "+json.dumps(result,ensure_ascii=False,indent=2)+";\n",encoding="utf-8")
+    temporary.replace(output)
     print(json.dumps(result["automatic"],indent=2))
     print(Counter(x["type"] for x in result["suggestions"]))
